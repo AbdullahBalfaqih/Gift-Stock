@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useWallet } from '@/lib/wallet';
 import { shortAddr } from '@/lib/api';
-import { AppKitBridge, openWalletModal } from '@/lib/appkit-cdn';
+import { AppKitBridge, openWalletModal, signWithAppKit, disconnectAppKit } from '@/lib/appkit-cdn';
 
 /* clean scroll-in motion via Framer Motion (design tokens unchanged) */
 const reveal = {
@@ -44,7 +44,7 @@ const FAQS = [
 ];
 
 export default function Landing() {
-  const { user, address, authed, disconnect, connectInjected, injectedProviders } = useWallet();
+  const { user, address, authed, disconnect, connectInjected, connectViaAddress, injectedProviders } = useWallet();
   const router = useRouter();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -57,7 +57,6 @@ export default function Landing() {
       if (targetProvider?.provider) {
         try {
           await connectInjected(targetProvider.provider);
-          router.push('/gifts');
           return;
         } catch (err: any) {
           console.warn('EIP-6963 connect notice:', err);
@@ -70,7 +69,6 @@ export default function Landing() {
     if (typeof window !== 'undefined' && (window as any).ethereum) {
       try {
         await connectInjected();
-        router.push('/gifts');
         return;
       } catch (err: any) {
         console.warn('Extension connect notice:', err);
@@ -81,10 +79,29 @@ export default function Landing() {
     await openWalletModal();
   };
 
+  /** Go to the dashboard, completing SIWE first when the wallet is linked but not signed in. */
+  const goToDashboard = async () => {
+    setMenuOpen(false);
+    if (!authed && address) {
+      try { await connectViaAddress(address, (m) => signWithAppKit(m)); } catch { /* AuthGuard handles it */ }
+    }
+    router.push('/gifts');
+  };
+
+  const handleDisconnect = async () => {
+    setMenuOpen(false);
+    await disconnectAppKit();
+    await disconnect();
+  };
+
   const guardNav = (e: React.MouseEvent) => {
     if (!authed) {
       e.preventDefault();
-      onConnect();
+      if (address) {
+        connectViaAddress(address, (m) => signWithAppKit(m)).catch(() => { /* stay on landing */ });
+      } else {
+        onConnect();
+      }
     }
   };
 
@@ -105,14 +122,14 @@ export default function Landing() {
               <Link href="#faq" className="nlink" suppressHydrationWarning>FAQ</Link>
             </div>
             <div className="nav-actions" style={{ position: 'relative' }}>
-              {authed ? (
+              {authed || address ? (
                 <div>
                   <button
                     onClick={() => setMenuOpen(!menuOpen)}
                     className="wbtn"
                     style={{ fontFamily: 'monospace', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 8 }}
                   >
-                    <span>{shortAddr(address ?? user?.address)}</span>
+                    <span>{shortAddr(address ?? user?.address ?? '')}</span>
                     <span style={{ fontSize: 9, opacity: 0.5 }}>▼</span>
                   </button>
 
@@ -127,7 +144,7 @@ export default function Landing() {
                     >
                       <Link
                         href="/gifts"
-                        onClick={() => setMenuOpen(false)}
+                        onClick={(e) => { e.preventDefault(); void goToDashboard(); }}
                         style={{
                           display: 'block', padding: '9px 12px', borderRadius: 6,
                           fontSize: 13, fontWeight: 500, color: '#fff',
@@ -138,10 +155,7 @@ export default function Landing() {
                       </Link>
 
                       <button
-                        onClick={async () => {
-                          setMenuOpen(false);
-                          await disconnect();
-                        }}
+                        onClick={handleDisconnect}
                         style={{
                           width: '100%', padding: '9px 12px', borderRadius: 6, border: 'none',
                           background: 'rgba(255,70,70,.12)', color: '#ff6b6b',

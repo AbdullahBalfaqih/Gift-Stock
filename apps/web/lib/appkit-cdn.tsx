@@ -35,8 +35,17 @@ const baseSepolia = {
 type AppKitLike = {
   open: (opts?: { view?: string; namespace?: string }) => Promise<unknown>;
   getAddress: (namespace?: string) => string | undefined;
+  getAccount?: (namespace?: string) => any;
+  /** Signs a message with whichever wallet is connected (injected or WalletConnect). */
+  signMessage?: (message: string) => Promise<string | { signature?: string }>;
+  subscribeAccount?: (callback: (account: any) => void, namespace?: string) => (() => void) | void;
+  subscribeProvider?: (callback: (state: any) => void) => (() => void) | void;
+  disconnect?: () => Promise<void>;
   isOpen: () => boolean;
 };
+
+/** EVM namespace used by every AppKit call in this app. */
+const EVM_NAMESPACE = 'eip155';
 
 let appkitPromise: Promise<AppKitLike | null> | null = null;
 
@@ -110,13 +119,36 @@ export function loadAppKit(): Promise<AppKitLike | null> {
 
 /** Open the AppKit connect modal (Ethereum namespace). */
 export async function openWalletModal(): Promise<void> {
+  (window as any).__sgAppkitDisconnected = false;
   const appkit = await loadAppKit();
   if (appkit) {
-    appkit.open({ view: 'Connect', namespace: 'eip155' });
+    appkit.open({ view: 'Connect', namespace: EVM_NAMESPACE });
     return;
   }
   // Fallback flag so the landing can show its lightweight modal if CDN fails.
   (window as any).__sgAppkitFailed = true;
+}
+
+/**
+ * Sign a SIWE message with the wallet currently connected to the AppKit modal.
+ * Works for injected wallets and WalletConnect sessions alike.
+ */
+export async function signWithAppKit(message: string): Promise<string> {
+  const appkit = await loadAppKit();
+  if (!appkit?.signMessage) throw new Error('Wallet modal signer is unavailable');
+  const result = await appkit.signMessage(message);
+  const signature = typeof result === 'string' ? result : result?.signature;
+  if (!signature) throw new Error('Wallet did not return a signature');
+  return signature;
+}
+
+/** Close the AppKit session so the wallet does not re-adopt the old address. */
+export async function disconnectAppKit(): Promise<void> {
+  (window as any).__sgAppkitDisconnected = true;
+  try {
+    const appkit = await loadAppKit();
+    await appkit?.disconnect?.();
+  } catch { /* optional */ }
 }
 
 /** Accepts a plain address or a CAIP-10 string (`eip155:84532:0x…`) and returns the 0x address. */
@@ -135,7 +167,7 @@ function normalizeAddress(raw?: string | null): string | undefined {
  * are not already signed in, we run the SIWE flow via `connectViaAddress`.
  */
 export function AppKitBridge({ children }: { children: ReactNode }) {
-  const { connectViaAddress, authed } = useWallet();
+  const { connectViaAddress, adoptAddress, authed } = useWallet();
   const authedRef = useRef(authed);
   useEffect(() => { authedRef.current = authed; }, [authed]);
 
@@ -144,7 +176,7 @@ export function AppKitBridge({ children }: { children: ReactNode }) {
     let lastTried: string | null = null;
     let cooldown: number | undefined;
     let timer: number | undefined;
-    let unsubProvider: unknown;
+    let unsubscribe: (() => void) | undefined;
 
     (async () => {
       const appkit: any = await loadAppKit();
@@ -152,9 +184,10 @@ export function AppKitBridge({ children }: { children: ReactNode }) {
 
       const readAddress = (): string | undefined => {
         try {
-          const direct = normalizeAddress(appkit.getAddress?.());
+          // AppKit's core API expects the chain *namespace* (not a network id).
+          const direct = normalizeAddress(appkit.getAddress?.(EVM_NAMESPACE));
           if (direct) return direct;
-          const acc = appkit.getAccount?.();
+          const acc = appkit.getAccount?.(EVM_NAMESPACE);
           return normalizeAddress(acc?.address ?? acc?.caipAddress);
         } catch {
           return undefined;
@@ -162,14 +195,18 @@ export function AppKitBridge({ children }: { children: ReactNode }) {
       };
 
       const tryWire = (raw?: string) => {
-        // Already have a real session — never re-prompt.
-        if (authedRef.current) return;
+        if ((window as any).__sgAppkitDisconnected) return;
         const addr = normalizeAddress(raw) ?? readAddress();
         if (!addr) return;
+        // Show the address in the header as soon as the wallet is linked, even
+        // before (or without) a completed SIWE signature.
+        adoptAddress(addr);
+        // Already have a real session — never re-prompt.
+        if (authedRef.current) return;
         const lc = addr.toLowerCase();
         if (lc === lastTried) return;
         lastTried = lc;
-        connectViaAddress(addr).catch((err: any) => {
+        connectViaAddress(addr, (m) => signWithAppKit(m)).catch((err: any) => {
           console.warn('[AppKit] SIWE sign-in after connect failed:', err);
           // A user rejection (4001) should not nag; other errors may be transient.
           if (err?.code === 4001 || /rejected|denied/i.test(err?.message || '')) return;
@@ -182,12 +219,17 @@ export function AppKitBridge({ children }: { children: ReactNode }) {
       tryWire();
       timer = window.setInterval(() => tryWire(), 1200);
 
-      // Push-based hook (fires the moment the wallet connects) when present.
+      // Push-based hooks (fire the moment the wallet connects) when present.
       try {
-        if (typeof appkit.subscribeProvider === 'function') {
-          unsubProvider = appkit.subscribeProvider((state: any) => {
+        if (typeof appkit.subscribeAccount === 'function') {
+          unsubscribe = appkit.subscribeAccount((account: any) => {
+            const addr = normalizeAddress(account?.address ?? account?.caipAddress);
+            if (addr) tryWire(addr);
+          }, EVM_NAMESPACE) || undefined;
+        } else if (typeof appkit.subscribeProvider === 'function') {
+          unsubscribe = appkit.subscribeProvider((state: any) => {
             if (state?.isConnected) tryWire(state?.address);
-          });
+          }) || undefined;
         }
       } catch { /* optional */ }
     })();
@@ -196,9 +238,9 @@ export function AppKitBridge({ children }: { children: ReactNode }) {
       cancelled = true;
       if (timer) window.clearInterval(timer);
       if (cooldown) window.clearTimeout(cooldown);
-      try { if (typeof unsubProvider === 'function') (unsubProvider as () => void)(); } catch { /* ignore */ }
+      try { if (typeof unsubscribe === 'function') unsubscribe(); } catch { /* ignore */ }
     };
-  }, [connectViaAddress]);
+  }, [connectViaAddress, adoptAddress]);
 
   return <>{children}</>;
 }

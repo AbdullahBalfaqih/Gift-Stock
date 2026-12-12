@@ -35,7 +35,8 @@ interface WalletCtx {
   hasInjected: boolean;
   injectedProviders: EIP6963ProviderDetail[];
   connectInjected: (customProvider?: any) => Promise<void>;
-  connectViaAddress: (addr: string) => Promise<void>;
+  connectViaAddress: (addr: string, signer?: (message: string) => Promise<string>) => Promise<void>;
+  adoptAddress: (addr: string) => void;
   connect: (key: string) => Promise<void>;
   disconnect: () => Promise<void>;
   sendTx: (tx: { to?: string; data: string; value?: string; deploy?: boolean }) => Promise<string>;
@@ -245,25 +246,51 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     } finally { setBusy(false); }
   }, [chainId, signIn]);
 
+  /**
+   * Remember a wallet address even before the SIWE session exists, so the UI can
+   * show the connected account (header chip) the moment the wallet is linked.
+   */
+  const adoptAddress = useCallback((addr: string) => {
+    if (!addr) return;
+    setAddress(addr);
+    localStorage.setItem('sg_address', addr);
+  }, []);
+
   /** Connect a wallet whose account was already requested (e.g. via the Reown AppKit modal). */
-  const connectViaAddress = useCallback(async (addr: string) => {
+  const connectViaAddress = useCallback(async (addr: string, signer?: (message: string) => Promise<string>) => {
+    // Show the address immediately — signing can be rejected or retried later.
+    adoptAddress(addr);
     const eth = (window as any).ethereum;
-    if (!eth) throw new Error('No browser wallet available to sign. Use an injected wallet (MetaMask / Coinbase Wallet) for this browser.');
+    let sign: ((message: string) => Promise<string>) | undefined = signer;
+    if (!sign && eth?.request) {
+      try {
+        const accounts: string[] = await eth.request({ method: 'eth_accounts' });
+        if (accounts?.some((a) => a.toLowerCase() === addr.toLowerCase())) {
+          sign = (m) => eth.request({ method: 'personal_sign', params: [m, addr] });
+        }
+      } catch { /* fall back to the injected signer below */ }
+    }
+    if (!sign) {
+      if (!eth) throw new Error('No signer available. Connect MetaMask / Coinbase Wallet for this browser.');
+      sign = (m) => eth.request({ method: 'personal_sign', params: [m, addr] });
+    }
     setBusy(true);
     try {
-      try {
-        const cur = await eth.request({ method: 'eth_chainId' });
-        if (Number(cur) !== chainId) {
-          await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: hexChain(chainId) }] });
-        }
-      } catch { /* switch may be handled by the wallet */ }
-      await signIn(addr, (m) => eth.request({ method: 'personal_sign', params: [m, addr] }));
+      if (eth) {
+        try {
+          const cur = await eth.request({ method: 'eth_chainId' });
+          if (Number(cur) !== chainId) {
+            await eth.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: hexChain(chainId) }] });
+          }
+        } catch { /* switch may be handled by the wallet */ }
+      }
+      await signIn(addr, sign);
       localStorage.setItem('sg_mode', 'injected');
       localStorage.removeItem('sg_key');
       setKey(null);
       setMode('injected');
     } finally { setBusy(false); }
-  }, [chainId, signIn]);
+  }, [chainId, signIn, adoptAddress]);
 
   /** Connect a testnet burner key held only in this browser. */
   const connect = useCallback(async (k: string) => {
@@ -313,5 +340,5 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     return hash;
   }, [key, mode, address, chain, rpcUrl]);
 
-  return <Ctx.Provider value={{ user, address, authed, chainId, ready, busy, mode, hasInjected, injectedProviders, connectInjected, connectViaAddress, connect, disconnect, sendTx, refreshUser }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ user, address, authed, chainId, ready, busy, mode, hasInjected, injectedProviders, connectInjected, connectViaAddress, adoptAddress, connect, disconnect, sendTx, refreshUser }}>{children}</Ctx.Provider>;
 }

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useWallet, SETTLEMENT_CHAIN_NAME } from '@/lib/wallet';
 import { shortAddr } from '@/lib/api';
+import { disconnectAppKit } from '@/lib/appkit-cdn';
 import {
   User,
   Image as ImageIcon,
@@ -264,13 +265,13 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               </svg>
             </Link>
 
-            {authed ? (
+            {authed || address ? (
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <span className="dash-pill-btn" style={{ fontFamily: 'monospace', fontWeight: 600 }}>
-                  {shortAddr(address ?? user?.address)}
+                  {shortAddr(address ?? user?.address ?? '')}
                 </span>
                 <button
-                  onClick={async () => { await disconnect(); router.push('/'); }}
+                  onClick={async () => { await disconnectAppKit(); await disconnect(); router.push('/'); }}
                   className="round-btn"
                   title="Disconnect"
                   style={{ color: '#ff4d4f' }}
