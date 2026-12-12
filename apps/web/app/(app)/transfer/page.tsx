@@ -39,6 +39,8 @@ export default function InteractiveTransferPage() {
             abi: ERC20_BAL_ABI,
             functionName: 'balanceOf',
             args: [address as `0x${string}`],
+            // viem 2.58 types require this key on EIP-7702-capable calls; it is unused here.
+            authorizationList: undefined,
           });
           const val = Number(formatUnits(raw, a.decimals || 8));
           const cleanSym = a.symbol.replace(/^(sg|t)/i, '').toUpperCase();
