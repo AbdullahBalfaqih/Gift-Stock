@@ -29,6 +29,8 @@ export const config = {
   confirmations: Number(process.env.CONFIRMATIONS_REQUIRED ?? 5),
   indexerPollMs: Number(process.env.INDEXER_POLL_MS ?? 12000),
   adminAddresses: (process.env.ADMIN_ADDRESSES ?? '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean),
+  /** Exact SIWE domains allowed to sign in (in addition to the built-in localhost / Vercel-preview hosts). */
+  allowedDomains: (process.env.ALLOWED_DOMAINS ?? '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean),
 };
 
 export const PROVIDER_DISCLOSURE = {

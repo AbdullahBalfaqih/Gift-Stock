@@ -5,8 +5,21 @@ import { config } from '../common/config';
 import { signSession, readSession, SESSION_COOKIE, Public, CurrentUser, type SessionUser } from '../common/auth';
 import { audit } from '../common/audit';
 
+/** Hosts (without port) derived from WEB_URL, e.g. a custom production domain. */
+function configuredHosts(): string[] {
+  const hosts: string[] = [];
+  try { hosts.push(new URL(config.webUrl).host.toLowerCase()); } catch { /* ignore */ }
+  return [...hosts, ...config.allowedDomains];
+}
+
 function domainAllowed(domain: string) {
-  return domain === 'localhost:3000' || domain === '127.0.0.1:3000' || domain.endsWith('.e2b.app');
+  const d = domain.toLowerCase();
+  const host = d.split(':')[0];
+  if (configuredHosts().includes(d) || configuredHosts().includes(host)) return true;
+  if (host === 'localhost' || host === '127.0.0.1') return true;
+  // Deployed front-ends: Vercel production alias + deployment previews, preview iframes.
+  if (d.endsWith('.vercel.app') || d.endsWith('.e2b.app')) return true;
+  return false;
 }
 
 @Controller('auth')
@@ -48,8 +61,10 @@ export class AuthController {
     }
     const token = await signSession({ id: user.id, address: siwe.address, role: user.role, displayName: user.display_name });
     // Preview iframes (*.e2b.app) are cross-site: cookies need SameSite=None + Secure there.
+    // Same-site deployments (e.g. *.vercel.app behind rewrites) get Lax, Secure over https.
     const crossSite = siwe.domain.endsWith('.e2b.app');
-    res.cookie(SESSION_COOKIE, token, { httpOnly: true, sameSite: crossSite ? 'none' : 'lax', secure: crossSite, maxAge: 7 * 86400e3, path: '/' });
+    const overHttps = (siwe.uri ?? '').startsWith('https://');
+    res.cookie(SESSION_COOKIE, token, { httpOnly: true, sameSite: crossSite ? 'none' : 'lax', secure: crossSite || overHttps, maxAge: 7 * 86400e3, path: '/' });
     await audit(user.id, siwe.address, 'auth_login', 'users', user.id, { chainId: siwe.chainId });
     return { user: { id: user.id, address: siwe.address, role: user.role, displayName: user.display_name } };
   }
