@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useWallet } from '@/lib/wallet';
 import { shortAddr } from '@/lib/api';
-import { AppKitBridge, openWalletModal, signWithAppKit, disconnectAppKit } from '@/lib/appkit-cdn';
+import { AppKitBridge, openWalletModal, disconnectAppKit } from '@/lib/appkit-cdn';
 
 /* clean scroll-in motion via Framer Motion (design tokens unchanged) */
 const reveal = {
@@ -83,7 +83,7 @@ export default function Landing() {
   const goToDashboard = async () => {
     setMenuOpen(false);
     if (!authed && address) {
-      try { await connectViaAddress(address, (m) => signWithAppKit(m)); } catch { /* AuthGuard handles it */ }
+      try { await connectViaAddress(address); } catch { /* AuthGuard handles it */ }
     }
     router.push('/gifts');
   };
@@ -98,7 +98,7 @@ export default function Landing() {
     if (!authed) {
       e.preventDefault();
       if (address) {
-        connectViaAddress(address, (m) => signWithAppKit(m)).catch(() => { /* stay on landing */ });
+        connectViaAddress(address).catch(() => { /* stay on landing */ });
       } else {
         onConnect();
       }

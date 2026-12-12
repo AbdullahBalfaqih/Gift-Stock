@@ -261,19 +261,17 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     // Show the address immediately — signing can be rejected or retried later.
     adoptAddress(addr);
     const eth = (window as any).ethereum;
-    let sign: ((message: string) => Promise<string>) | undefined = signer;
-    if (!sign && eth?.request) {
+    let ethSign: ((message: string) => Promise<string>) | undefined;
+    if (eth?.request) {
       try {
         const accounts: string[] = await eth.request({ method: 'eth_accounts' });
         if (accounts?.some((a) => a.toLowerCase() === addr.toLowerCase())) {
-          sign = (m) => eth.request({ method: 'personal_sign', params: [m, addr] });
+          ethSign = (m) => eth.request({ method: 'personal_sign', params: [m, addr] });
         }
-      } catch { /* fall back to the injected signer below */ }
+      } catch { /* no injected signer */ }
     }
-    if (!sign) {
-      if (!eth) throw new Error('No signer available. Connect MetaMask / Coinbase Wallet for this browser.');
-      sign = (m) => eth.request({ method: 'personal_sign', params: [m, addr] });
-    }
+    const sign = signer ?? ethSign ?? (eth ? (m: string) => eth.request({ method: 'personal_sign', params: [m, addr] }) : undefined);
+    if (!sign) throw new Error('No signer available. Connect MetaMask / Coinbase Wallet for this browser.');
     setBusy(true);
     try {
       if (eth) {
@@ -284,7 +282,18 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
           }
         } catch { /* switch may be handled by the wallet */ }
       }
-      await signIn(addr, sign);
+      try {
+        await signIn(addr, sign);
+      } catch (err: any) {
+        // A custom signer (e.g. WalletConnect) may be unavailable while an
+        // injected wallet for this exact account is ready — try it once.
+        const rejected = err?.code === 4001 || /rejected|denied/i.test(err?.message || '');
+        if (sign === signer && ethSign && !rejected) {
+          await signIn(addr, ethSign);
+        } else {
+          throw err;
+        }
+      }
       localStorage.setItem('sg_mode', 'injected');
       localStorage.removeItem('sg_key');
       setKey(null);
