@@ -1,12 +1,29 @@
 const BASE = '/api';
 
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 async function req(method: string, path: string, body?: any) {
-  const res = await fetch(BASE + path, {
-    method,
-    headers: { 'Content-Type': 'application/json' },
-    credentials: 'include',
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  // GETs are retryable: a cold serverless backend / waking database can 500 the
+  // very first request and succeed a moment later (queries here are reads).
+  const attempts = method === 'GET' ? 3 : 1;
+  let res: Response | undefined;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      res = await fetch(BASE + path, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: body ? JSON.stringify(body) : undefined,
+      });
+    } catch (err) {
+      if (i === attempts - 1) throw err;
+      await sleep(600 * (i + 1));
+      continue;
+    }
+    if (res.ok || i === attempts - 1 || !(res.status >= 500)) break;
+    await sleep(600 * (i + 1));
+  }
+  if (!res) throw new Error('Network request failed');
   const text = await res.text();
   let json: any;
   try { json = JSON.parse(text); } catch { json = text; }

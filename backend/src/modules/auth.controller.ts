@@ -27,7 +27,7 @@ export class AuthController {
   @Public() @Get('nonce')
   async nonce() {
     const nonce = generateNonce();
-    await q('INSERT INTO auth_nonces(nonce, expires_at) VALUES($1, now() + interval \'10 minutes\')', [nonce]);
+    await q('INSERT INTO auth_nonces(nonce, expires_at) VALUES($1, now() + interval \'10 minutes\') ON CONFLICT DO NOTHING', [nonce]);
     return { nonce };
   }
 
