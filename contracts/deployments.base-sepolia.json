@@ -1,0 +1,92 @@
+{
+  "chainId": 84532,
+  "rpc": "https://sepolia.base.org",
+  "deployer": "0x00C363A0C3690Fed9A13bB5b5acd4c32818BDC9E",
+  "startedAt": "2026-11-18T12:05:05.700Z",
+  "contracts": {
+    "GiftEscrow": {
+      "address": "0x086976b59b388802ac7b3a71fa9f31eff59f4bad",
+      "txHash": "0x8a0979651ef541a31fbe03ea125d0090516943bb038730ccf4f4c2b4d662b32b",
+      "blockNumber": "60408189",
+      "gasUsed": "1071980",
+      "explorer": "https://sepolia.basescan.org/address/0x086976b59b388802ac7b3a71fa9f31eff59f4bad",
+      "txExplorer": "https://sepolia.basescan.org/tx/0x8a0979651ef541a31fbe03ea125d0090516943bb038730ccf4f4c2b4d662b32b"
+    },
+    "ClubRegistry": {
+      "address": "0x20f061d8fe917a7fd9e4d225cd43ae9fe7da1932",
+      "txHash": "0xf87feb44e2e9b74e0c24171ebfe0d329a1ac92692125e3dd2e099a4e93c4d45c",
+      "blockNumber": "60408198",
+      "gasUsed": "994170",
+      "explorer": "https://sepolia.basescan.org/address/0x20f061d8fe917a7fd9e4d225cd43ae9fe7da1932",
+      "txExplorer": "https://sepolia.basescan.org/tx/0xf87feb44e2e9b74e0c24171ebfe0d329a1ac92692125e3dd2e099a4e93c4d45c"
+    },
+    "MembershipManager": {
+      "address": "0x2bc06b3571ab09d8c515be79a5984386875b46a7",
+      "txHash": "0x9f4dccf5b84dc61fb52f6c881ad6933418e36ce91286cc88e47d31d439122f59",
+      "blockNumber": "60408208",
+      "gasUsed": "640888",
+      "explorer": "https://sepolia.basescan.org/address/0x2bc06b3571ab09d8c515be79a5984386875b46a7",
+      "txExplorer": "https://sepolia.basescan.org/tx/0x9f4dccf5b84dc61fb52f6c881ad6933418e36ce91286cc88e47d31d439122f59"
+    },
+    "CampaignManager": {
+      "address": "0xbef6f93dad8541e890586c3be2876d9eedc993bd",
+      "txHash": "0x099d86638a53eb60aa87a62f9a967cef5912f4a34d7ad3532c395620faaded00",
+      "blockNumber": "60408217",
+      "gasUsed": "868144",
+      "explorer": "https://sepolia.basescan.org/address/0xbef6f93dad8541e890586c3be2876d9eedc993bd",
+      "txExplorer": "https://sepolia.basescan.org/tx/0x099d86638a53eb60aa87a62f9a967cef5912f4a34d7ad3532c395620faaded00"
+    },
+    "TestStockToken:testnet-sgNVDA": {
+      "address": "0xecefee39f7782e51f8ea3264828679a38cb86f90",
+      "txHash": "0x4f8992a74338f9610420c04f3be4a6223487c5e11d002a1e2195646a19e57e8a",
+      "blockNumber": "60408227",
+      "gasUsed": "814034",
+      "explorer": "https://sepolia.basescan.org/address/0xecefee39f7782e51f8ea3264828679a38cb86f90",
+      "txExplorer": "https://sepolia.basescan.org/tx/0x4f8992a74338f9610420c04f3be4a6223487c5e11d002a1e2195646a19e57e8a"
+    },
+    "TestStockToken:testnet-sgAAPL": {
+      "address": "0xe9dad132ab19219fb9a00cbb5012502edebda025",
+      "txHash": "0xcc00ee6e6b406205ea799318e609187e1e23b3043ada99242d7b153b489c150f",
+      "blockNumber": "60408245",
+      "gasUsed": "814034",
+      "explorer": "https://sepolia.basescan.org/address/0xe9dad132ab19219fb9a00cbb5012502edebda025",
+      "txExplorer": "https://sepolia.basescan.org/tx/0xcc00ee6e6b406205ea799318e609187e1e23b3043ada99242d7b153b489c150f"
+    }
+  },
+  "tokens": {
+    "sgNVDA": {
+      "address": "0xecefee39f7782e51f8ea3264828679a38cb86f90",
+      "txHash": "0x4f8992a74338f9610420c04f3be4a6223487c5e11d002a1e2195646a19e57e8a",
+      "blockNumber": "60408227",
+      "gasUsed": "814034",
+      "explorer": "https://sepolia.basescan.org/address/0xecefee39f7782e51f8ea3264828679a38cb86f90",
+      "txExplorer": "https://sepolia.basescan.org/tx/0x4f8992a74338f9610420c04f3be4a6223487c5e11d002a1e2195646a19e57e8a"
+    },
+    "sgAAPL": {
+      "address": "0xe9dad132ab19219fb9a00cbb5012502edebda025",
+      "txHash": "0xcc00ee6e6b406205ea799318e609187e1e23b3043ada99242d7b153b489c150f",
+      "blockNumber": "60408245",
+      "gasUsed": "814034",
+      "explorer": "https://sepolia.basescan.org/address/0xe9dad132ab19219fb9a00cbb5012502edebda025",
+      "txExplorer": "https://sepolia.basescan.org/tx/0xcc00ee6e6b406205ea799318e609187e1e23b3043ada99242d7b153b489c150f"
+    }
+  },
+  "funding": [
+    {
+      "token": "sgNVDA",
+      "to": "0x00C363A0C3690Fed9A13bB5b5acd4c32818BDC9E",
+      "amount": "1000",
+      "txHash": "0xad42964d25d98df60b28c5bac06d92de2c03a720213121d7512d338dbf11b731",
+      "explorer": "https://sepolia.basescan.org/tx/0xad42964d25d98df60b28c5bac06d92de2c03a720213121d7512d338dbf11b731"
+    },
+    {
+      "token": "sgAAPL",
+      "to": "0x00C363A0C3690Fed9A13bB5b5acd4c32818BDC9E",
+      "amount": "1000",
+      "txHash": "0x7f71a0ef89e2640cb73bd545123f7f7db4a946b119b4d4dc0c54fa33994afc94",
+      "explorer": "https://sepolia.basescan.org/tx/0x7f71a0ef89e2640cb73bd545123f7f7db4a946b119b4d4dc0c54fa33994afc94"
+    }
+  ],
+  "finishedAt": "2026-11-18T12:05:20.864Z",
+  "explorer": "https://sepolia.basescan.org"
+}

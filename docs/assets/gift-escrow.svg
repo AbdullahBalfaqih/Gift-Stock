@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="Gift escrow">
+  <defs>
+    <linearGradient id="b" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3B82F6"/>
+      <stop offset="1" stop-color="#1E3A8A"/>
+    </linearGradient>
+    <linearGradient id="l" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#60A5FA"/>
+      <stop offset="1" stop-color="#2563EB"/>
+    </linearGradient>
+    <linearGradient id="r" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#BFDBFE"/>
+      <stop offset="1" stop-color="#60A5FA"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="48" fill="#040C26"/>
+  <g transform="translate(128 0)">
+    <rect x="-70" y="140" width="140" height="72" rx="12" fill="url(#b)"/>
+    <rect x="-82" y="110" width="164" height="42" rx="12" fill="url(#l)"/>
+    <rect x="-7" y="110" width="14" height="102" fill="url(#r)"/>
+    <rect x="-82" y="126" width="164" height="12" fill="url(#r)"/>
+    <ellipse cx="-14" cy="96" rx="20" ry="13" fill="url(#r)" transform="rotate(-26 -14 96)"/>
+    <ellipse cx="14" cy="96" rx="20" ry="13" fill="url(#r)" transform="rotate(26 14 96)"/>
+    <circle cx="0" cy="108" r="7" fill="#DBEAFE"/>
+  </g>
+</svg>

@@ -1,0 +1,51 @@
+# Dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# Build output
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment & secrets (never commit)
+.env
+.env.*
+!.env.example
+.env.local-backup
+*serviceAccount*.json
+
+# Local wallet / private key material (never commit)
+.deployer.json
+.testnet-wallets.json
+*.pem
+*.key
+*.keystore
+
+# Embedded database & runtime state
+infrastructure/data/
+infrastructure/bin/
+*.pid
+*.sock
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+logs/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Caches
+.cache/
+.turbo/
+.eslintcache

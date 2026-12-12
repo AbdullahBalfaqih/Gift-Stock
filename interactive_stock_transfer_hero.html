@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Together - Interactive Stock Transfer</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,600;0,700;0,800;1,700;1,800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at 50% 45%, #3b76f6 0%, #1d54d8 60%, #123eb3 100%);
+            user-select: none;
+        }
+        #canvas-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+        }
+        .ui-layer {
+            position: relative;
+            z-index: 10;
+            pointer-events: none;
+            width: 100vw;
+            height: 100vh;
+        }
+        .pointer-auto {
+            pointer-events: auto;
+        }
+        .glass-panel {
+            background: rgba(15, 35, 95, 0.42);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 25px 50px -12px rgba(5, 18, 65, 0.5);
+        }
+        /* Modern Outline Typography */
+        .hero-outline-title {
+            font-family: 'Syne', 'Plus Jakarta Sans', sans-serif;
+            font-style: italic;
+            letter-spacing: -0.02em;
+            color: transparent;
+            -webkit-text-stroke: 2px rgba(255, 255, 255, 0.95);
+            text-shadow: 0 12px 30px rgba(10, 35, 110, 0.2);
+            transition: all 0.3s ease;
+        }
+        .hero-outline-title:hover {
+            color: rgba(255, 255, 255, 0.12);
+        }
+        .outline-pill {
+            background: transparent;
+            border: 1.5px solid rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(8px);
+        }
+        .outline-btn {
+            background: transparent;
+            border: 2px solid #ffffff;
+            color: #ffffff;
+            transition: all 0.25s ease;
+        }
+        .outline-btn:hover {
+            background: #ffffff;
+            color: #1d54d8;
+            box-shadow: 0 10px 25px rgba(255, 255, 255, 0.3);
+        }
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.15); opacity: 1; }
+        }
+        .sparkle {
+            animation: pulseGlow 2.5s infinite ease-in-out;
+        }
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+    <!-- 3D Interactive Scene Container -->
+    <div id="canvas-container"></div>
+
+    <!-- Foreground UI Overlay -->
+    <div class="ui-layer flex flex-col justify-between p-6 md:p-12">
+        
+        <!-- Top Header & Hero Typography -->
+        <div class="flex flex-col md:flex-row justify-between items-start w-full">
+            <!-- Brand / Status Badge -->
+            <div class="pointer-auto flex items-center gap-2.5 outline-pill px-4 py-2 rounded-full text-white text-xs md:text-sm font-semibold shadow-lg">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                <span>Live US Market Stream</span>
+            </div>
+
+            <!-- Right Hero Typography with Outline Style & Title Case -->
+            <div class="text-right mt-4 md:mt-0 select-none">
+                <div class="flex items-center justify-end gap-2">
+                    <svg class="w-7 h-7 text-white sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 0L14.59 9.41L24 12L14.59 14.59L12 24L9.41 14.59L0 12L9.41 9.41L12 0Z"/>
+                    </svg>
+                    <h1 class="hero-outline-title text-4xl sm:text-6xl md:text-7xl font-extrabold leading-none">
+                        Create
+                    </h1>
+                </div>
+                <h1 class="hero-outline-title text-4xl sm:text-6xl md:text-7xl font-extrabold leading-none mt-1">
+                    Together
+                </h1>
+                <div class="mt-4 flex flex-col items-end text-white/90">
+                    <div class="w-6 h-6 rounded-md border border-white/50 flex items-center justify-center mb-1.5">
+                        <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 20 20">
+                            <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/>
+                        </svg>
+                    </div>
+                    <p class="text-xs md:text-sm font-semibold tracking-wide">Collaborative Partner</p>
+                    <p class="text-[11px] md:text-xs text-blue-100/80">Tap any floating US stock sphere to catch & send</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side Compact Interactive Transfer Panel (Hidden initially) -->
+        <div id="transfer-panel" class="pointer-auto fixed right-6 md:right-12 top-1/2 -translate-y-1/2 w-[88vw] max-w-[330px] glass-panel rounded-3xl p-5 text-white transition-all duration-500 transform translate-x-[135%] opacity-0">
+            <!-- Compact Header with Company Logo & Name -->
+            <div class="flex items-center justify-between mb-3.5">
+                <div class="flex items-center gap-3">
+                    <div id="stock-logo-box" class="w-11 h-11 rounded-2xl bg-neutral-950 border border-white/25 flex items-center justify-center shadow-inner text-white">
+                        <!-- Company SVG Icon injected dynamically -->
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <h3 id="stock-name" class="font-bold text-sm leading-tight">Apple</h3>
+                            <span id="stock-ticker" class="text-[11px] font-semibold text-blue-200 border border-white/25 px-1.5 py-0.2 rounded-md">AAPL</span>
+                        </div>
+                        <p id="stock-price" class="text-xs text-emerald-300 font-semibold mt-0.5">$228.50 (+1.4%)</p>
+                    </div>
+                </div>
+                <button id="cancel-btn" title="Release Stock" class="w-7 h-7 rounded-full border border-white/25 hover:bg-white/20 flex items-center justify-center transition cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="transfer-form" class="space-y-3">
+                <div>
+                    <label for="recipient-input" class="block text-xs font-medium text-blue-100 mb-1.5">
+                        Enter Recipient Address
+                    </label>
+                    <input 
+                        type="text" 
+                        id="recipient-input" 
+                        required
+                        placeholder="0x71C...9A24 or @username" 
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-blue-950/40 border border-white/30 text-white placeholder-blue-200/50 text-xs focus:outline-none focus:border-white transition"
+                    />
+                    <p id="error-msg" class="text-[11px] text-rose-300 mt-1 hidden">Please enter a valid recipient address.</p>
+                </div>
+
+                <button 
+                    type="submit" 
+                    id="send-btn"
+                    class="w-full py-2.5 px-5 rounded-xl outline-btn font-bold text-xs tracking-wide flex items-center justify-center gap-2 cursor-pointer"
+                >
+                    <span>Send Asset</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 12h14"/>
+                    </svg>
+                </button>
+            </form>
+        </div>
+
+        <!-- Sent Confirmation Toast / Card -->
+        <div id="sent-panel" class="pointer-auto fixed right-6 md:right-12 top-1/2 -translate-y-1/2 w-[88vw] max-w-[320px] glass-panel rounded-3xl p-6 text-white text-center transition-all duration-500 transform scale-90 opacity-0 pointer-events-none">
+            <div class="w-12 h-12 rounded-full border-2 border-emerald-300 text-emerald-300 flex items-center justify-center mx-auto mb-3 shadow-lg">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                </svg>
+            </div>
+            <h2 class="text-lg font-bold tracking-tight">Sent Successfully!</h2>
+            <p id="sent-details" class="text-xs text-blue-100 mt-1.5 leading-relaxed">
+                Asset transferred to recipient.
+            </p>
+        </div>
+
+        <!-- Bottom Hint Pill -->
+        <div class="flex justify-center w-full">
+            <div id="hint-pill" class="outline-pill px-5 py-2 rounded-full text-white/95 text-xs md:text-sm font-medium shadow-lg transition-opacity duration-300">
+                Click on any floating black company sphere above the character to catch it
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Interactive 3D Hero Scene with Three.js
+         * Enhanced 3D Mascot, Reference Scene Details, and Company Logo Stock Spheres.
+         */
+
+        // US Companies Data with Clean SVG Icons for UI & Canvas Drawing Functions for 3D Spheres
+        const US_STOCKS = [
+            {
+                ticker: 'AAPL',
+                name: 'Apple',
+                price: '$228.50 (+1.4%)',
+                svg: `<svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.79-.96 2.84 1.04.08 2.08-.52 2.72-1.3z"/></svg>`,
+                drawIcon: (ctx, cx, cy) => {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(cx - 10, cy + 6, 17, 0, Math.PI * 2);
+                    ctx.arc(cx + 10, cy + 6, 17, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Bite
+                    ctx.fillStyle = '#090a0d';
+                    ctx.beginPath();
+                    ctx.arc(cx + 25, cy + 2, 11, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Leaf
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.ellipse(cx + 4, cy - 20, 9, 5, -Math.PI / 4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            },
+            {
+                ticker: 'TSLA',
+                name: 'Tesla',
+                price: '$254.10 (+2.1%)',
+                svg: `<svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12 5.362l2.475-3.026s4.245.09 8.471 2.054c-1.082 1.636-3.231 2.438-3.231 2.438-.146-1.439-1.154-1.79-4.354-1.79L12 24 8.619 5.034c-3.18 0-4.188.354-4.335 1.792 0 0-2.146-.795-3.229-2.43C5.28 2.431 9.525 2.34 9.525 2.34L12 5.362z"/></svg>`,
+                drawIcon: (ctx, cx, cy) => {
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.fillStyle = '#ffffff';
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.moveTo(cx - 26, cy - 16);
+                    ctx.quadraticCurveTo(cx, cy - 23, cx + 26, cy - 16);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(cx - 20, cy - 8);
+                    ctx.lineTo(cx + 20, cy - 8);
+                    ctx.lineTo(cx, cy + 26);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            },
+            {
+                ticker: 'NVDA',
+                name: 'Nvidia',
+                price: '$138.20 (+3.8%)',
+                svg: `<svg class="w-6 h-6 stroke-current fill-none" stroke-width="2" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>`,
+                drawIcon: (ctx, cx, cy) => {
+                    ctx.strokeStyle = '#76b900';
+                    ctx.lineWidth = 5;
+                    ctx.beginPath();
+                    ctx.moveTo(cx - 26, cy);
+                    ctx.quadraticCurveTo(cx, cy - 22, cx + 26, cy);
+                    ctx.quadraticCurveTo(cx, cy + 22, cx - 26, cy);
+                    ctx.stroke();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            },
+            {
+                ticker: 'MSFT',
+                name: 'Microsoft',
+                price: '$429.80 (+0.9%)',
+                svg: `<svg class="w-5 h-5" viewBox="0 0 24 24"><rect x="2" y="2" width="9" height="9" fill="#f25022"/><rect x="13" y="2" width="9" height="9" fill="#7fba00"/><rect x="2" y="13" width="9" height="9" fill="#00a4ef"/><rect x="13" y="13" width="9" height="9" fill="#ffb900"/></svg>`,
+                drawIcon: (ctx, cx, cy) => {
+                    const s = 18, g = 4;
+                    ctx.fillStyle = '#f25022'; ctx.fillRect(cx - s - g/2, cy - s - g/2, s, s);
+                    ctx.fillStyle = '#7fba00'; ctx.fillRect(cx + g/2, cy - s - g/2, s, s);
+                    ctx.fillStyle = '#00a4ef'; ctx.fillRect(cx - s - g/2, cy + g/2, s, s);
+                    ctx.fillStyle = '#ffb900'; ctx.fillRect(cx + g/2, cy + g/2, s, s);
+                }
+            },
+            {
+                ticker: 'AMZN',
+                name: 'Amazon',
+                price: '$197.40 (+1.7%)',
+                svg: `<svg class="w-6 h-6 stroke-current fill-none" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 14c4.5 3.5 11.5 3.5 16 0"/><path stroke-linecap="round" stroke-linejoin="round" d="M17 12l3 2-1.5 3"/></svg>`,
+                drawIcon: (ctx, cx, cy) => {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = '800 38px "Plus Jakarta Sans", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('a', cx, cy + 6);
+                    ctx.strokeStyle = '#ff9900';
+                    ctx.lineWidth = 4.5;
+                    ctx.beginPath();
+                    ctx.moveTo(cx - 20, cy + 16);
+                    ctx.quadraticCurveTo(cx, cy + 26, cx + 20, cy + 15);
+                    ctx.stroke();
+                }
+            },
+            {
+                ticker: 'GOOGL',
+                name: 'Google',
+                price: '$176.30 (+1.2%)',
+                svg: `<svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/></svg>`,
+                drawIcon: (ctx, cx, cy) => {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = '800 44px "Plus Jakarta Sans", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('G', cx, cy + 15);
+                }
+            },
+            {
+                ticker: 'META',
+                name: 'Meta',
+                price: '$582.00 (+2.5%)',
+                svg: `<svg class="w-6 h-6 stroke-current fill-none" stroke-width="2.2" viewBox="0 0 24 24"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/></svg>`,
+                drawIcon: (ctx, cx, cy) => {
+                    ctx.strokeStyle = '#0081fb';
+                    ctx.lineWidth = 6;
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.bezierCurveTo(cx - 14, cy - 20, cx - 28, cy + 20, cx, cy);
+                    ctx.bezierCurveTo(cx + 14, cy - 20, cx + 28, cy + 20, cx, cy);
+                    ctx.stroke();
+                }
+            }
+        ];
+
+        // Scene Globals
+        let scene, camera, renderer, raycaster, mouse;
+        let mascotGroup, leftArm, rightArm, headGroup, bodyMesh;
+        let angryBrowsGroup, mailboxGroup, mailboxDoor, mailboxFlag, wrappingTableGroup;
+        let floatingSpheres = [];
+        let caughtSphere = null;
+        let giftBoxMesh = null;
+        let thrownSphere = null;
+        let throwProgress = 0;
+        let throwStartPos = new THREE.Vector3();
+        let throwTargetPos = new THREE.Vector3();
+        let clock = new THREE.Clock();
+        let hoveredSphere = null;
+
+        // Interactive Story States: 'IDLE' | 'CAUGHT' | 'GOING_TO_WRAP' | 'WRAPPING' | 'WRAPPED' | 'GOING_TO_MAILBOX' | 'DEPOSITING' | 'UNWRAPPING_ANGRY' | 'ANGRY_THROW'
+        let mascotState = 'IDLE';
+        let stateTimer = 0;
+        let mascotTargetPos = new THREE.Vector3(0, -0.35, 0.45);
+        let mascotTargetRotY = 0;
+        let pendingSendData = null;
+
+        // UI Elements
+        const transferPanel = document.getElementById('transfer-panel');
+        const sentPanel = document.getElementById('sent-panel');
+        const stockLogoBox = document.getElementById('stock-logo-box');
+        const stockTicker = document.getElementById('stock-ticker');
+        const stockName = document.getElementById('stock-name');
+        const stockPrice = document.getElementById('stock-price');
+        const recipientInput = document.getElementById('recipient-input');
+        const transferForm = document.getElementById('transfer-form');
+        const cancelBtn = document.getElementById('cancel-btn');
+        const errorMsg = document.getElementById('error-msg');
+        const sentDetails = document.getElementById('sent-details');
+        const hintPill = document.getElementById('hint-pill');
+
+        // Helper: Compatibility CapsuleGeometry for Three.js r128
+        function createCapsuleGeometry(radius, length, capSubdivisions, radialSegments) {
+            const path = new THREE.Path();
+            const halfLen = length / 2;
+            path.absarc(0, -halfLen, radius, -Math.PI / 2, 0, false);
+            path.absarc(0, halfLen, radius, 0, Math.PI / 2, false);
+            return new THREE.LatheGeometry(path.getPoints(capSubdivisions || 10), radialSegments || 20);
+        }
+
+        // Helper: Create glossy black sphere texture with centered Company Logo Icon
+        function createCompanySphereTexture(stockObj) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+
+            // Glossy obsidian black gradient
+            const grad = ctx.createRadialGradient(256, 128, 20, 256, 128, 260);
+            grad.addColorStop(0, '#232730');
+            grad.addColorStop(0.55, '#0b0d12');
+            grad.addColorStop(1, '#020305');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 512, 256);
+
+            // Subtle outline ring accents
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, 54); ctx.lineTo(512, 54);
+            ctx.moveTo(0, 202); ctx.lineTo(512, 202);
+            ctx.stroke();
+
+            // Draw large centered Company Icon on both sides of the sphere
+            [128, 384].forEach(cx => {
+                // Soft subtle circular outline ring around logo
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(cx, 128, 46, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Draw the company emblem
+                stockObj.drawIcon(ctx, cx, 128);
+            });
+
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.needsUpdate = true;
+            return texture;
+        }
+
+        // Initialize Three.js Scene
+        function init() {
+            const container = document.getElementById('canvas-container');
+
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x1f58de, 0.028);
+
+            camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+            camera.position.set(0, 1.15, 10.2);
+            camera.lookAt(0, 0.75, 0);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.18;
+            container.appendChild(renderer.domElement);
+
+            raycaster = new THREE.Raycaster();
+            mouse = new THREE.Vector2(-99, -99);
+
+            setupLighting();
+            buildEnvironmentProps();
+            buildWrappingTableAndMailbox();
+            buildMascot();
+            spawnInitialSpheres();
+
+            // Event Listeners
+            window.addEventListener('resize', onWindowResize);
+            window.addEventListener('pointermove', onPointerMove);
+            window.addEventListener('pointerdown', onPointerDown);
+            recipientInput.addEventListener('input', handleAddressTyping);
+            cancelBtn.addEventListener('click', releaseCaughtSphere);
+            transferForm.addEventListener('submit', handleSendSubmit);
+        }
+
+        function setupLighting() {
+            const hemiLight = new THREE.HemisphereLight(0xffffff, 0x163da8, 0.9);
+            hemiLight.position.set(0, 15, 0);
+            scene.add(hemiLight);
+
+            const dirLight = new THREE.DirectionalLight(0xffffff, 1.15);
+            dirLight.position.set(4.5, 10, 8.5);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 1024;
+            dirLight.shadow.mapSize.height = 1024;
+            scene.add(dirLight);
+
+            // Soft cool rim light to give the mascot a 3D vinyl/clay sheen
+            const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.85);
+            rimLight.position.set(-6, 5, -5);
+            scene.add(rimLight);
+        }
+
+        // Build 3D stage elements matching the reference illustration
+        function buildEnvironmentProps() {
+            // Floor plane
+            const floor = new THREE.Mesh(
+                new THREE.PlaneGeometry(50, 50),
+                new THREE.MeshStandardMaterial({ color: 0x225ce0, roughness: 0.85 })
+            );
+            floor.rotation.x = -Math.PI / 2;
+            floor.position.y = -1.6;
+            floor.receiveShadow = true;
+            scene.add(floor);
+
+            const blueBlockMat = new THREE.MeshStandardMaterial({ color: 0x3b78f7, roughness: 0.42 });
+            const lightBlueMat = new THREE.MeshStandardMaterial({ color: 0x85b6ff, roughness: 0.35 });
+
+            // Left Browser Window Card
+            const windowGroup = new THREE.Group();
+            windowGroup.position.set(-4.3, 0.35, -2.4);
+            windowGroup.rotation.y = 0.16;
+
+            const cardBody = new THREE.Mesh(
+                new THREE.BoxGeometry(4.2, 2.7, 0.14),
+                new THREE.MeshStandardMaterial({ color: 0x2962e8, roughness: 0.35 })
+            );
+            windowGroup.add(cardBody);
+
+            const topBar = new THREE.Mesh(
+                new THREE.BoxGeometry(4.2, 0.4, 0.17),
+                new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.25 })
+            );
+            topBar.position.y = 1.2;
+            windowGroup.add(topBar);
+
+            [-1.75, -1.5, -1.25].forEach(dx => {
+                const dot = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 16), blueBlockMat);
+                dot.position.set(dx, 1.2, 0.09);
+                windowGroup.add(dot);
+            });
+            scene.add(windowGroup);
+
+            // Star-Eyes Emoji Sphere sitting on the left block (from reference)
+            const starEmojiGroup = new THREE.Group();
+            starEmojiGroup.position.set(-3.45, 0.72, -1.0);
+            const emojiFace = new THREE.Mesh(
+                new THREE.SphereGeometry(0.42, 24, 24),
+                new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.35 })
+            );
+            emojiFace.castShadow = true;
+            starEmojiGroup.add(emojiFace);
+
+            const purpleStarMat = new THREE.MeshStandardMaterial({ color: 0xc026d3, roughness: 0.3 });
+            [-0.17, 0.17].forEach(ex => {
+                const starEye = new THREE.Mesh(new THREE.OctahedronGeometry(0.15, 0), purpleStarMat);
+                starEye.position.set(ex, 0.08, 0.36);
+                starEmojiGroup.add(starEye);
+            });
+            scene.add(starEmojiGroup);
+
+            // Small winking tongue-out emoji on bottom right of mascot (from reference)
+            const smallEmoji = new THREE.Mesh(
+                new THREE.SphereGeometry(0.24, 20, 20),
+                new THREE.MeshStandardMaterial({ color: 0xfcd34d, roughness: 0.35 })
+            );
+            smallEmoji.position.set(1.42, -1.35, 0.45);
+            smallEmoji.castShadow = true;
+            scene.add(smallEmoji);
+
+            // Decorative 3D Torus ("O" letter on right)
+            const torusO = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.34, 24, 48), blueBlockMat);
+            torusO.position.set(3.8, -0.45, -1.6);
+            torusO.rotation.y = -0.25;
+            torusO.castShadow = true;
+            scene.add(torusO);
+
+            // Front light-blue ring accent ("G")
+            const smallRing = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.15, 16, 32), lightBlueMat);
+            smallRing.position.set(2.55, -1.05, -0.45);
+            smallRing.castShadow = true;
+            scene.add(smallRing);
+
+            // Left block pillar ("M")
+            const leftPillar = new THREE.Mesh(new THREE.BoxGeometry(1.65, 2.05, 0.65), blueBlockMat);
+            leftPillar.position.set(-3.35, -0.58, -1.3);
+            leftPillar.rotation.y = 0.2;
+            leftPillar.castShadow = true;
+            scene.add(leftPillar);
+
+            // Purple Lego cube on bottom left
+            const purpleCube = new THREE.Mesh(
+                new THREE.BoxGeometry(0.54, 0.54, 0.54),
+                new THREE.MeshStandardMaterial({ color: 0x9353d3, roughness: 0.35 })
+            );
+            purpleCube.position.set(-3.1, -1.33, -0.4);
+            purpleCube.rotation.y = 0.3;
+            purpleCube.castShadow = true;
+            scene.add(purpleCube);
+
+            // Floating pink UI widget with wireframe bounding box above left shoulder
+            const widgetGroup = new THREE.Group();
+            widgetGroup.position.set(-1.68, 1.82, -0.75);
+            widgetGroup.rotation.set(0.1, 0.2, 0.22);
+            const pinkSquare = new THREE.Mesh(
+                new THREE.BoxGeometry(0.82, 0.82, 0.12),
+                new THREE.MeshStandardMaterial({ color: 0xd966b8, roughness: 0.32 })
+            );
+            widgetGroup.add(pinkSquare);
+            const wireEdges = new THREE.LineSegments(
+                new THREE.EdgesGeometry(new THREE.BoxGeometry(1.06, 1.06, 0.18)),
+                new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.65 })
+            );
+            widgetGroup.add(wireEdges);
+            scene.add(widgetGroup);
+        }
+
+        // Build Background Wrapping Table & Right-Side Mailbox
+        function buildWrappingTableAndMailbox() {
+            // 1. Wrapping Table in the back-left/center
+            wrappingTableGroup = new THREE.Group();
+            wrappingTableGroup.position.set(-1.35, -1.6, -1.65);
+            wrappingTableGroup.rotation.y = 0.25;
+
+            const tableTop = new THREE.Mesh(
+                new THREE.BoxGeometry(1.85, 0.14, 1.1),
+                new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 })
+            );
+            tableTop.position.y = 0.92;
+            tableTop.castShadow = true;
+            tableTop.receiveShadow = true;
+            wrappingTableGroup.add(tableTop);
+
+            const legMat = new THREE.MeshStandardMaterial({ color: 0x1e40af, roughness: 0.4 });
+            [[-0.78, -0.42], [0.78, -0.42], [-0.78, 0.42], [0.78, 0.42]].forEach(([lx, lz]) => {
+                const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.05, 0.92, 16), legMat);
+                leg.position.set(lx, 0.46, lz);
+                leg.castShadow = true;
+                wrappingTableGroup.add(leg);
+            });
+
+            // Decorative ribbon roll & tape dispenser on table
+            const ribbonRoll = new THREE.Mesh(
+                new THREE.TorusGeometry(0.14, 0.05, 14, 28),
+                new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.3 })
+            );
+            ribbonRoll.position.set(-0.55, 1.04, 0.15);
+            ribbonRoll.rotation.x = Math.PI / 2;
+            wrappingTableGroup.add(ribbonRoll);
+
+            const giftPaperRoll = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.07, 0.07, 0.65, 20),
+                new THREE.MeshStandardMaterial({ color: 0xec4899, roughness: 0.35 })
+            );
+            giftPaperRoll.position.set(0.55, 1.06, -0.2);
+            giftPaperRoll.rotation.z = Math.PI / 2;
+            giftPaperRoll.rotation.y = 0.4;
+            wrappingTableGroup.add(giftPaperRoll);
+
+            scene.add(wrappingTableGroup);
+
+            // 2. Cute 3D Mailbox on the Right Side
+            mailboxGroup = new THREE.Group();
+            mailboxGroup.position.set(2.55, -1.6, 0.65);
+            mailboxGroup.rotation.y = -0.55;
+
+            const post = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.09, 0.11, 1.15, 20),
+                new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.35 })
+            );
+            post.position.y = 0.575;
+            post.castShadow = true;
+            mailboxGroup.add(post);
+
+            // Mailbox main arched body
+            const boxMat = new THREE.MeshPhysicalMaterial({
+                color: 0x1d4ed8,
+                roughness: 0.25,
+                metalness: 0.1,
+                clearcoat: 0.4
+            });
+            const boxBody = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.45, 0.92), boxMat);
+            boxBody.position.y = 1.32;
+            boxBody.castShadow = true;
+            mailboxGroup.add(boxBody);
+
+            const boxTop = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.31, 0.92, 24), boxMat);
+            boxTop.rotation.x = Math.PI / 2;
+            boxTop.position.y = 1.54;
+            boxTop.castShadow = true;
+            mailboxGroup.add(boxTop);
+
+            // Hinged front door
+            mailboxDoor = new THREE.Group();
+            mailboxDoor.position.set(0, 1.12, 0.47);
+            const doorPlate = new THREE.Mesh(
+                new THREE.BoxGeometry(0.58, 0.56, 0.05),
+                new THREE.MeshStandardMaterial({ color: 0x60a5fa, roughness: 0.3 })
+            );
+            doorPlate.position.y = 0.28;
+            mailboxDoor.add(doorPlate);
+            mailboxGroup.add(mailboxDoor);
+
+            // Red signal flag on side
+            mailboxFlag = new THREE.Group();
+            mailboxFlag.position.set(0.33, 1.45, 0.15);
+            const flagArm = new THREE.Mesh(
+                new THREE.BoxGeometry(0.04, 0.36, 0.04),
+                new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.3 })
+            );
+            flagArm.position.y = 0.16;
+            const flagTip = new THREE.Mesh(
+                new THREE.BoxGeometry(0.04, 0.14, 0.16),
+                new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.3 })
+            );
+            flagTip.position.set(0, 0.28, 0.08);
+            mailboxFlag.add(flagArm, flagTip);
+            mailboxFlag.rotation.x = Math.PI / 2; // Down initially
+            mailboxGroup.add(mailboxFlag);
+
+            scene.add(mailboxGroup);
+        }
+
+        // Helper: Build 3D Gift Box with Ribbon & Bow
+        function createGiftBoxMesh() {
+            const group = new THREE.Group();
+            const boxGeo = new THREE.BoxGeometry(0.68, 0.68, 0.68);
+            const boxMat = new THREE.MeshPhysicalMaterial({
+                color: 0xec4899,
+                roughness: 0.28,
+                clearcoat: 0.3
+            });
+            const box = new THREE.Mesh(boxGeo, boxMat);
+            box.castShadow = true;
+            group.add(box);
+
+            const ribbonMat = new THREE.MeshStandardMaterial({
+                color: 0xfbbf24,
+                roughness: 0.25,
+                metalness: 0.2
+            });
+            const rib1 = new THREE.Mesh(new THREE.BoxGeometry(0.71, 0.71, 0.14), ribbonMat);
+            const rib2 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.71, 0.71), ribbonMat);
+            group.add(rib1, rib2);
+
+            // Top Bow loops
+            [-0.12, 0.12].forEach(bx => {
+                const bow = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.035, 12, 24), ribbonMat);
+                bow.position.set(bx, 0.38, 0);
+                bow.rotation.y = bx > 0 ? 0.4 : -0.4;
+                group.add(bow);
+            });
+
+            return group;
+        }
+
+        // Build Enhanced Smooth Sculpted 3D White Mascot Character
+        function buildMascot() {
+            mascotGroup = new THREE.Group();
+            mascotGroup.position.set(0, -0.35, 0.45);
+
+            // Smooth matte-satin vinyl white material
+            const whiteClayMat = new THREE.MeshPhysicalMaterial({
+                color: 0xffffff,
+                roughness: 0.32,
+                metalness: 0.02,
+                clearcoat: 0.18,
+                clearcoatRoughness: 0.35
+            });
+
+            const bootBlueMat = new THREE.MeshPhysicalMaterial({
+                color: 0x2563eb,
+                roughness: 0.25,
+                metalness: 0.08,
+                clearcoat: 0.3
+            });
+
+            const eyeBlackMat = new THREE.MeshStandardMaterial({
+                color: 0x0f172a,
+                roughness: 0.15
+            });
+
+            const blushMat = new THREE.MeshBasicMaterial({
+                color: 0xf472b6,
+                transparent: true,
+                opacity: 0.38
+            });
+
+            // Unified seamless body + twin ear peaks sculpted via radial harmonics
+            const bodyGeo = new THREE.SphereGeometry(1.12, 64, 64);
+            const posAttr = bodyGeo.attributes.position;
+            const v = new THREE.Vector3();
+
+            for (let i = 0; i < posAttr.count; i++) {
+                v.fromBufferAttribute(posAttr, i);
+                // Normalize height t from -1 (bottom) to +1 (top)
+                const t = v.y / 1.12;
+
+                if (t < 0) {
+                    // Pear-shaped chubby lower belly & flat-ish rounded bottom
+                    const widen = 1 + Math.sin(-t * Math.PI) * 0.16;
+                    v.x *= widen;
+                    v.z *= widen * 0.86;
+                    if (t < -0.72) {
+                        v.y = -0.8 + (t + 0.72) * 0.32;
+                    }
+                } else {
+                    // Taper upward into the signature asymmetric twin-peak silhouette
+                    const taper = 1 - Math.pow(t, 1.45) * 0.42;
+                    v.x *= taper;
+                    v.z *= taper * 0.85;
+
+                    // Create the two smooth bunny/ghost peaks at the top
+                    const leftPeakBoost = Math.exp(-Math.pow((v.x + 0.34) / 0.38, 2)) * Math.pow(t, 1.6) * 0.68;
+                    const rightPeakBoost = Math.exp(-Math.pow((v.x - 0.36) / 0.28, 2)) * Math.pow(t, 1.6) * 0.62;
+                    const valleyDip = Math.exp(-Math.pow((v.x - 0.06) / 0.18, 2)) * Math.pow(t, 2.2) * -0.22;
+
+                    v.y = v.y * 1.18 + leftPeakBoost + rightPeakBoost + valleyDip;
+                }
+                posAttr.setXYZ(i, v.x, v.y, v.z);
+            }
+            bodyGeo.computeVertexNormals();
+
+            bodyMesh = new THREE.Mesh(bodyGeo, whiteClayMat);
+            bodyMesh.castShadow = true;
+            bodyMesh.receiveShadow = true;
+            mascotGroup.add(bodyMesh);
+
+            // Face Group (Eyes + Cute Rosy Cheeks)
+            headGroup = new THREE.Group();
+            const eyeGeo = createCapsuleGeometry(0.072, 0.16, 10, 20);
+            const leftEye = new THREE.Mesh(eyeGeo, eyeBlackMat);
+            leftEye.position.set(-0.24, 0.46, 0.88);
+            leftEye.rotation.x = -0.14;
+            headGroup.add(leftEye);
+
+            const rightEye = new THREE.Mesh(eyeGeo, eyeBlackMat);
+            rightEye.position.set(0.24, 0.46, 0.88);
+            rightEye.rotation.x = -0.14;
+            headGroup.add(rightEye);
+
+            // Subtle white eye catchlights for liveliness
+            const shineGeo = new THREE.SphereGeometry(0.022, 12, 12);
+            const shineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+            const leftShine = new THREE.Mesh(shineGeo, shineMat);
+            leftShine.position.set(-0.22, 0.52, 0.95);
+            headGroup.add(leftShine);
+
+            const rightShine = new THREE.Mesh(shineGeo, shineMat);
+            rightShine.position.set(0.26, 0.52, 0.95);
+            headGroup.add(rightShine);
+
+            // Soft rosy cheeks
+            [-0.44, 0.44].forEach(cx => {
+                const cheek = new THREE.Mesh(new THREE.CircleGeometry(0.085, 20), blushMat);
+                cheek.position.set(cx, 0.34, 0.86);
+                cheek.rotation.y = cx > 0 ? 0.38 : -0.38;
+                headGroup.add(cheek);
+            });
+
+            // Angry Eyebrows (Hidden unless user cancels!)
+            angryBrowsGroup = new THREE.Group();
+            angryBrowsGroup.visible = false;
+            const browMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.2 });
+            const leftBrow = new THREE.Mesh(createCapsuleGeometry(0.035, 0.22, 8, 16), browMat);
+            leftBrow.position.set(-0.24, 0.62, 0.92);
+            leftBrow.rotation.z = -1.15;
+            const rightBrow = new THREE.Mesh(createCapsuleGeometry(0.035, 0.22, 8, 16), browMat);
+            rightBrow.position.set(0.24, 0.62, 0.92);
+            rightBrow.rotation.z = 1.15;
+            angryBrowsGroup.add(leftBrow, rightBrow);
+            headGroup.add(angryBrowsGroup);
+
+            mascotGroup.add(headGroup);
+
+            // Cute Stubby Arms with Rounded Mittens
+            leftArm = new THREE.Group();
+            leftArm.position.set(-0.98, 0.25, 0.08);
+            const leftArmMesh = new THREE.Mesh(createCapsuleGeometry(0.18, 0.52, 12, 24), whiteClayMat);
+            leftArmMesh.position.set(-0.14, -0.25, 0.08);
+            leftArmMesh.rotation.z = -0.32;
+            leftArmMesh.castShadow = true;
+            leftArm.add(leftArmMesh);
+            mascotGroup.add(leftArm);
+
+            rightArm = new THREE.Group();
+            rightArm.position.set(0.98, 0.25, 0.08);
+            const rightArmMesh = new THREE.Mesh(createCapsuleGeometry(0.18, 0.52, 12, 24), whiteClayMat);
+            rightArmMesh.position.set(0.14, -0.25, 0.08);
+            rightArmMesh.rotation.z = 0.32;
+            rightArmMesh.castShadow = true;
+            rightArm.add(rightArmMesh);
+            mascotGroup.add(rightArm);
+
+            // Blue Boots with Cuff Rim
+            [-0.33, 0.33].forEach(bx => {
+                const bootGroup = new THREE.Group();
+                bootGroup.position.set(bx, -0.98, 0.05);
+
+                const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.045, 14, 28), bootBlueMat);
+                cuff.rotation.x = Math.PI / 2;
+                cuff.position.y = 0.17;
+                bootGroup.add(cuff);
+
+                const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.23, 0.36, 24), bootBlueMat);
+                leg.castShadow = true;
+                bootGroup.add(leg);
+
+                const foot = new THREE.Mesh(createCapsuleGeometry(0.21, 0.22, 12, 24), bootBlueMat);
+                foot.rotation.x = Math.PI / 2;
+                foot.position.set(0, -0.14, 0.12);
+                foot.castShadow = true;
+                bootGroup.add(foot);
+
+                mascotGroup.add(bootGroup);
+            });
+
+            scene.add(mascotGroup);
+        }
+
+        // Create a single Black Company Logo Sphere
+        function createStockSphere(stockData, initialX, laneIndex = 0) {
+            const geometry = new THREE.SphereGeometry(0.42, 36, 36);
+            const texture = createCompanySphereTexture(stockData);
+            const material = new THREE.MeshStandardMaterial({
+                map: texture,
+                roughness: 0.16,
+                metalness: 0.6,
+                emissive: 0x050814,
+                emissiveIntensity: 0.25
+            });
+
+            const sphere = new THREE.Mesh(geometry, material);
+            sphere.castShadow = true;
+            // Fixed uniform speed & staggered vertical wave so spheres NEVER overlap
+            const baseY = 2.15 + (laneIndex % 2) * 0.45;
+            sphere.userData = {
+                stock: stockData,
+                speed: 0.95,
+                baseY: baseY,
+                phase: laneIndex * 1.1,
+                zPos: -0.35
+            };
+
+            sphere.position.set(initialX, baseY, sphere.userData.zPos);
+            scene.add(sphere);
+            floatingSpheres.push(sphere);
+            return sphere;
+        }
+
+        // Populate floating black company spheres with uniform non-overlapping spacing
+        function spawnInitialSpheres() {
+            const spacing = 2.9;
+            US_STOCKS.forEach((stock, index) => {
+                const startX = -9.5 + index * spacing;
+                createStockSphere(stock, startX, index);
+            });
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function onPointerMove(event) {
+            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+            if (mascotState !== 'IDLE') {
+                document.body.style.cursor = 'default';
+                hoveredSphere = null;
+                return;
+            }
+
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(floatingSpheres);
+            if (intersects.length > 0) {
+                hoveredSphere = intersects[0].object;
+                document.body.style.cursor = 'pointer';
+            } else {
+                hoveredSphere = null;
+                document.body.style.cursor = 'default';
+            }
+        }
+
+        function onPointerDown(event) {
+            if (event.target.closest('.pointer-auto')) return;
+            if (mascotState !== 'IDLE') return;
+
+            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(floatingSpheres);
+
+            if (intersects.length > 0) {
+                const selected = intersects[0].object;
+                catchSphere(selected);
+            }
+        }
+
+        function catchSphere(sphere) {
+            caughtSphere = sphere;
+            floatingSpheres = floatingSpheres.filter(s => s !== sphere);
+            hoveredSphere = null;
+            document.body.style.cursor = 'default';
+
+            const stock = sphere.userData.stock;
+            stockLogoBox.innerHTML = stock.svg;
+            stockName.textContent = stock.name;
+            stockTicker.textContent = stock.ticker;
+            stockPrice.textContent = stock.price;
+
+            recipientInput.value = '';
+            errorMsg.classList.add('hidden');
+            transferPanel.classList.remove('translate-x-[135%]', 'opacity-0');
+            hintPill.style.opacity = '0';
+
+            mascotState = 'CAUGHT';
+            stateTimer = 0;
+        }
+
+        function handleAddressTyping() {
+            errorMsg.classList.add('hidden');
+            const val = recipientInput.value.trim();
+            if (val.length > 0 && mascotState === 'CAUGHT') {
+                mascotState = 'GOING_TO_WRAP';
+                stateTimer = 0;
+            }
+        }
+
+        function releaseCaughtSphere() {
+            transferPanel.classList.add('translate-x-[135%]', 'opacity-0');
+            angryBrowsGroup.visible = true;
+            bodyMesh.material.color.setHex(0xffe4e6);
+
+            if (giftBoxMesh) {
+                mascotState = 'UNWRAPPING_ANGRY';
+                stateTimer = 0;
+            } else if (caughtSphere) {
+                thrownSphere = caughtSphere;
+                caughtSphere = null;
+                throwProgress = 0;
+                throwStartPos.copy(thrownSphere.position);
+                throwTargetPos.set(-6.5, 4.5, -2.0);
+                mascotState = 'ANGRY_THROW';
+                stateTimer = 0;
+            } else {
+                mascotState = 'IDLE';
+            }
+        }
+
+        function handleSendSubmit(e) {
+            e.preventDefault();
+            const address = recipientInput.value.trim();
+            if (!address) {
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+
+            const activeItem = giftBoxMesh || caughtSphere;
+            if (!activeItem) return;
+
+            if (!giftBoxMesh && caughtSphere) {
+                const gift = createGiftBoxMesh();
+                gift.position.copy(caughtSphere.position);
+                gift.userData.stock = caughtSphere.userData.stock;
+                scene.remove(caughtSphere);
+                caughtSphere = null;
+                giftBoxMesh = gift;
+                scene.add(giftBoxMesh);
+            }
+
+            pendingSendData = {
+                stock: giftBoxMesh.userData.stock,
+                address: address
+            };
+
+            transferPanel.classList.add('translate-x-[135%]', 'opacity-0');
+            mascotState = 'GOING_TO_MAILBOX';
+            stateTimer = 0;
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>"']/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#39;'
+            }[tag]));
+        }
+
+        // Main 60FPS Animation Loop
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const delta = clock.getDelta();
+            const elapsed = clock.getElapsedTime();
+
+            // 1. Animate Floating Black Company Logo Spheres (Uniform speed + anti-overlap spacing)
+            const sphereSpacing = 2.9;
+            floatingSpheres.forEach(sphere => {
+                sphere.position.x += sphere.userData.speed * delta;
+                sphere.position.y = sphere.userData.baseY + Math.sin(elapsed * 2.0 + sphere.userData.phase) * 0.14;
+                sphere.rotation.y = Math.sin(elapsed * 1.4 + sphere.userData.phase) * 0.32;
+
+                const targetScale = (hoveredSphere === sphere && mascotState === 'IDLE') ? 1.16 : 1.0;
+                sphere.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), 0.15);
+
+                if (sphere.position.x > 10.2) {
+                    let minX = 10.2;
+                    floatingSpheres.forEach(other => {
+                        if (other !== sphere && other.position.x < minX) {
+                            minX = other.position.x;
+                        }
+                    });
+                    sphere.position.x = Math.min(-9.8, minX - sphereSpacing);
+                }
+            });
+
+            // Helper to compute where the mascot holds an item in its hands (below face so eyes remain fully visible)
+            const getMascotHoldPos = (yOffset = -0.18, dist = 1.08) => {
+                const forward = new THREE.Vector3(Math.sin(mascotGroup.rotation.y), 0, Math.cos(mascotGroup.rotation.y));
+                return new THREE.Vector3(
+                    mascotGroup.position.x + forward.x * dist,
+                    mascotGroup.position.y + yOffset,
+                    mascotGroup.position.z + forward.z * dist
+                );
+            };
+
+            // 2. Animate Mascot Interactive Story State Machine
+            if (mascotState === 'CAUGHT' && caughtSphere) {
+                mascotTargetPos.set(0, -0.35, 0.45);
+                mascotGroup.position.lerp(mascotTargetPos, 0.12);
+                mascotGroup.position.y = -0.35 + Math.abs(Math.sin(elapsed * 5)) * 0.06;
+                mascotGroup.rotation.y = THREE.MathUtils.lerp(mascotGroup.rotation.y, 0.18, 0.1);
+
+                const holdPos = getMascotHoldPos(-0.18, 1.12);
+                caughtSphere.position.lerp(holdPos, 0.18);
+                caughtSphere.scale.lerp(new THREE.Vector3(0.95, 0.95, 0.95), 0.15);
+
+                // Arms reach forward & inward to cradle the sphere at belly level
+                leftArm.rotation.z = THREE.MathUtils.lerp(leftArm.rotation.z, 0.58, 0.15);
+                leftArm.rotation.x = THREE.MathUtils.lerp(leftArm.rotation.x, -0.95, 0.15);
+                rightArm.rotation.z = THREE.MathUtils.lerp(rightArm.rotation.z, -0.58, 0.15);
+                rightArm.rotation.x = THREE.MathUtils.lerp(rightArm.rotation.x, -0.95, 0.15);
+
+            } else if (mascotState === 'GOING_TO_WRAP') {
+                // Walk back to the wrapping table
+                mascotTargetPos.set(-1.15, -0.35, -0.68);
+                mascotGroup.position.lerp(mascotTargetPos, 0.09);
+                mascotGroup.position.y = -0.35 + Math.abs(Math.sin(elapsed * 12)) * 0.08;
+                mascotGroup.rotation.y = THREE.MathUtils.lerp(mascotGroup.rotation.y, Math.PI, 0.12);
+
+                if (caughtSphere) {
+                    caughtSphere.position.lerp(getMascotHoldPos(-0.18, 1.05), 0.2);
+                }
+
+                if (mascotGroup.position.distanceTo(mascotTargetPos) < 0.16) {
+                    mascotState = 'WRAPPING';
+                    stateTimer = 0;
+                }
+
+            } else if (mascotState === 'WRAPPING') {
+                stateTimer += delta;
+                // Place item on table and do rapid cute wrapping arm motions
+                const tableSpot = new THREE.Vector3(-1.35, -0.22, -1.55);
+                if (caughtSphere) {
+                    caughtSphere.position.lerp(tableSpot, 0.25);
+                    caughtSphere.rotation.y += delta * 14;
+                }
+                leftArm.rotation.x = -0.9 + Math.sin(elapsed * 26) * 0.45;
+                rightArm.rotation.x = -0.9 - Math.sin(elapsed * 26) * 0.45;
+                leftArm.rotation.z = 0.65;
+                rightArm.rotation.z = -0.65;
+
+                // Transform black sphere into wrapped Gift Box halfway through!
+                if (stateTimer > 0.55 && caughtSphere) {
+                    const gift = createGiftBoxMesh();
+                    gift.position.copy(tableSpot);
+                    gift.scale.set(0.1, 0.1, 0.1);
+                    gift.userData.stock = caughtSphere.userData.stock;
+                    scene.remove(caughtSphere);
+                    caughtSphere = null;
+                    giftBoxMesh = gift;
+                    scene.add(giftBoxMesh);
+                }
+
+                if (giftBoxMesh) {
+                    giftBoxMesh.scale.lerp(new THREE.Vector3(0.86, 0.86, 0.86), 0.25);
+                    giftBoxMesh.rotation.y += delta * 6;
+                }
+
+                if (stateTimer > 1.05) {
+                    mascotState = 'WRAPPED';
+                }
+
+            } else if (mascotState === 'WRAPPED') {
+                // Walk back to front holding the wrapped gift box at belly level so face is 100% visible
+                mascotTargetPos.set(0, -0.35, 0.45);
+                mascotGroup.position.lerp(mascotTargetPos, 0.09);
+                mascotGroup.position.y = -0.35 + Math.abs(Math.sin(elapsed * 6)) * 0.06;
+                mascotGroup.rotation.y = THREE.MathUtils.lerp(mascotGroup.rotation.y, 0.18, 0.1);
+
+                if (giftBoxMesh) {
+                    giftBoxMesh.position.lerp(getMascotHoldPos(-0.22, 1.12), 0.2);
+                    giftBoxMesh.scale.lerp(new THREE.Vector3(0.86, 0.86, 0.86), 0.15);
+                    giftBoxMesh.rotation.y = THREE.MathUtils.lerp(giftBoxMesh.rotation.y, 0.3, 0.1);
+                }
+                leftArm.rotation.z = THREE.MathUtils.lerp(leftArm.rotation.z, 0.56, 0.15);
+                leftArm.rotation.x = THREE.MathUtils.lerp(leftArm.rotation.x, -0.95, 0.15);
+                rightArm.rotation.z = THREE.MathUtils.lerp(rightArm.rotation.z, -0.56, 0.15);
+                rightArm.rotation.x = THREE.MathUtils.lerp(rightArm.rotation.x, -0.95, 0.15);
+
+            } else if (mascotState === 'GOING_TO_MAILBOX') {
+                // Walk to the mailbox on the right
+                mascotTargetPos.set(1.55, -0.35, 0.95);
+                mascotGroup.position.lerp(mascotTargetPos, 0.09);
+                mascotGroup.position.y = -0.35 + Math.abs(Math.sin(elapsed * 12)) * 0.08;
+                mascotGroup.rotation.y = THREE.MathUtils.lerp(mascotGroup.rotation.y, 1.15, 0.12);
+
+                if (giftBoxMesh) {
+                    giftBoxMesh.position.lerp(getMascotHoldPos(-0.22, 1.05), 0.22);
+                }
+
+                if (mascotGroup.position.distanceTo(mascotTargetPos) < 0.18) {
+                    mascotState = 'DEPOSITING';
+                    stateTimer = 0;
+                }
+
+            } else if (mascotState === 'DEPOSITING') {
+                stateTimer += delta;
+                // Open mailbox door
+                mailboxDoor.rotation.x = THREE.MathUtils.lerp(mailboxDoor.rotation.x, 1.45, 0.22);
+
+                if (giftBoxMesh) {
+                    const insideMailbox = new THREE.Vector3(2.55, -0.25, 0.65);
+                    giftBoxMesh.position.lerp(insideMailbox, 0.16);
+                    giftBoxMesh.scale.lerp(new THREE.Vector3(0.55, 0.55, 0.55), 0.15);
+                }
+
+                if (stateTimer > 0.65) {
+                    // Close door & raise red flag!
+                    mailboxDoor.rotation.x = THREE.MathUtils.lerp(mailboxDoor.rotation.x, 0, 0.25);
+                    mailboxFlag.rotation.x = THREE.MathUtils.lerp(mailboxFlag.rotation.x, 0, 0.25);
+                }
+
+                if (stateTimer > 1.0) {
+                    if (giftBoxMesh) {
+                        scene.remove(giftBoxMesh);
+                        giftBoxMesh = null;
+                    }
+
+                    // Spawn a new stock sphere safely behind the leftmost sphere
+                    let minX = -9.8;
+                    floatingSpheres.forEach(s => { if (s.position.x < minX) minX = s.position.x; });
+                    const randomStock = US_STOCKS[Math.floor(Math.random() * US_STOCKS.length)];
+                    createStockSphere(randomStock, minX - sphereSpacing, Math.floor(Math.random() * 2));
+
+                    // Show Sent Toast
+                    if (pendingSendData) {
+                        sentDetails.innerHTML = `<span class="font-bold text-white">${pendingSendData.stock.name} (${pendingSendData.stock.ticker})</span> gift placed in mailbox for <span class="font-mono text-emerald-300 border border-white/25 px-1.5 py-0.5 rounded">${escapeHTML(pendingSendData.address)}</span>`;
+                        sentPanel.classList.remove('opacity-0', 'scale-90', 'pointer-events-none');
+                        pendingSendData = null;
+
+                        setTimeout(() => {
+                            sentPanel.classList.add('opacity-0', 'scale-90', 'pointer-events-none');
+                            hintPill.style.opacity = '1';
+                            mailboxFlag.rotation.x = Math.PI / 2;
+                        }, 3400);
+                    }
+
+                    mascotState = 'IDLE';
+                }
+
+            } else if (mascotState === 'UNWRAPPING_ANGRY') {
+                stateTimer += delta;
+                // Frantic angry shaking while unwrapping the gift box back into the black sphere
+                mascotGroup.rotation.z = Math.sin(elapsed * 32) * 0.08;
+                leftArm.rotation.x = -0.85 + Math.sin(elapsed * 30) * 0.4;
+                rightArm.rotation.x = -0.85 - Math.sin(elapsed * 30) * 0.4;
+
+                if (giftBoxMesh) {
+                    giftBoxMesh.rotation.z = Math.sin(elapsed * 28) * 0.25;
+                    if (stateTimer > 0.5) {
+                        // Unwrapped! Restore black stock sphere
+                        const restored = createStockSphere(giftBoxMesh.userData.stock, giftBoxMesh.position.x);
+                        restored.position.copy(giftBoxMesh.position);
+                        floatingSpheres = floatingSpheres.filter(s => s !== restored);
+                        caughtSphere = restored;
+
+                        scene.remove(giftBoxMesh);
+                        giftBoxMesh = null;
+                    }
+                }
+
+                if (stateTimer > 0.7 && caughtSphere) {
+                    mascotGroup.rotation.z = 0;
+                    thrownSphere = caughtSphere;
+                    caughtSphere = null;
+                    throwProgress = 0;
+                    throwStartPos.copy(thrownSphere.position);
+                    throwTargetPos.set(-6.5, 4.5, -2.0); // Angry toss away!
+                    mascotState = 'ANGRY_THROW';
+                    stateTimer = 0;
+                }
+
+            } else if (mascotState === 'ANGRY_THROW') {
+                stateTimer += delta;
+                throwProgress = Math.min(1, throwProgress + delta * 1.9);
+                const ease = 1 - Math.pow(1 - throwProgress, 2.5);
+
+                if (thrownSphere) {
+                    thrownSphere.position.lerpVectors(throwStartPos, throwTargetPos, ease);
+                    thrownSphere.position.y += Math.sin(throwProgress * Math.PI) * 1.4;
+                    thrownSphere.rotation.z += delta * 16;
+                }
+
+                // Angry throw pose
+                mascotGroup.rotation.y = THREE.MathUtils.lerp(mascotGroup.rotation.y, -0.55, 0.2);
+                rightArm.rotation.z = THREE.MathUtils.lerp(rightArm.rotation.z, -2.1, 0.28);
+                rightArm.rotation.x = THREE.MathUtils.lerp(rightArm.rotation.x, -1.2, 0.28);
+
+                if (throwProgress >= 1) {
+                    if (thrownSphere) {
+                        // Return sphere safely behind the leftmost sphere in the sky stream
+                        let minX = -9.8;
+                        floatingSpheres.forEach(s => { if (s.position.x < minX) minX = s.position.x; });
+                        thrownSphere.position.set(minX - sphereSpacing, 2.25, -0.35);
+                        thrownSphere.userData.baseY = 2.25;
+                        thrownSphere.scale.set(1, 1, 1);
+                        floatingSpheres.push(thrownSphere);
+                        thrownSphere = null;
+                    }
+                    // Calm down after angry toss
+                    setTimeout(() => {
+                        angryBrowsGroup.visible = false;
+                        bodyMesh.material.color.setHex(0xffffff);
+                        hintPill.style.opacity = '1';
+                    }, 900);
+                    mascotState = 'IDLE';
+                }
+
+            } else {
+                // IDLE gentle floating & breathing animation
+                mascotTargetPos.set(0, -0.35, 0.45);
+                mascotGroup.position.lerp(mascotTargetPos, 0.08);
+                mascotGroup.position.y = -0.35 + Math.sin(elapsed * 2.4) * 0.05;
+                mascotGroup.rotation.y = THREE.MathUtils.lerp(mascotGroup.rotation.y, Math.sin(elapsed * 0.9) * 0.08, 0.08);
+                mascotGroup.rotation.z = THREE.MathUtils.lerp(mascotGroup.rotation.z, 0, 0.1);
+
+                leftArm.rotation.z = THREE.MathUtils.lerp(leftArm.rotation.z, Math.sin(elapsed * 2.4) * 0.06, 0.1);
+                leftArm.rotation.x = THREE.MathUtils.lerp(leftArm.rotation.x, 0, 0.1);
+                rightArm.rotation.z = THREE.MathUtils.lerp(rightArm.rotation.z, -Math.sin(elapsed * 2.4) * 0.06, 0.1);
+                rightArm.rotation.x = THREE.MathUtils.lerp(rightArm.rotation.x, 0, 0.1);
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        window.onload = function () {
+            init();
+            animate();
+        };
+    </script>
+</body>
+</html>

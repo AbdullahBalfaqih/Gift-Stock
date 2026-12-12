@@ -1,0 +1,587 @@
+{
+  "verifiedAt": "2026-11-18T12:18:58.219Z",
+  "settlementNetwork": {
+    "name": "Base Sepolia",
+    "chainId": 84532,
+    "rpc": "https://sepolia.base.org",
+    "explorer": "https://sepolia.basescan.org"
+  },
+  "catalogNetwork": {
+    "name": "Base Mainnet",
+    "chainId": 8453,
+    "rpc": "https://mainnet.base.org",
+    "explorer": "https://basescan.org"
+  },
+  "wallets": {
+    "deployerAndSender": {
+      "address": "0x00C363A0C3690Fed9A13bB5b5acd4c32818BDC9E",
+      "remainingEth": "0.000043509639985848",
+      "explorer": "https://sepolia.basescan.org/address/0x00C363A0C3690Fed9A13bB5b5acd4c32818BDC9E"
+    },
+    "recipientBob": {
+      "address": "0x8bCcF9490D30EA53C7d7931D6933c50ee0910f4f",
+      "remainingEth": "0.000014108765999816",
+      "explorer": "https://sepolia.basescan.org/address/0x8bCcF9490D30EA53C7d7931D6933c50ee0910f4f"
+    }
+  },
+  "deployedContracts": {
+    "GiftEscrow": {
+      "address": "0x086976b59b388802ac7b3a71fa9f31eff59f4bad",
+      "txHash": "0x8a0979651ef541a31fbe03ea125d0090516943bb038730ccf4f4c2b4d662b32b",
+      "blockNumber": "60408189",
+      "gasUsed": "1071980",
+      "explorer": "https://sepolia.basescan.org/address/0x086976b59b388802ac7b3a71fa9f31eff59f4bad",
+      "txExplorer": "https://sepolia.basescan.org/tx/0x8a0979651ef541a31fbe03ea125d0090516943bb038730ccf4f4c2b4d662b32b"
+    },
+    "ClubRegistry": {
+      "address": "0x20f061d8fe917a7fd9e4d225cd43ae9fe7da1932",
+      "txHash": "0xf87feb44e2e9b74e0c24171ebfe0d329a1ac92692125e3dd2e099a4e93c4d45c",
+      "blockNumber": "60408198",
+      "gasUsed": "994170",
+      "explorer": "https://sepolia.basescan.org/address/0x20f061d8fe917a7fd9e4d225cd43ae9fe7da1932",
+      "txExplorer": "https://sepolia.basescan.org/tx/0xf87feb44e2e9b74e0c24171ebfe0d329a1ac92692125e3dd2e099a4e93c4d45c"
+    },
+    "MembershipManager": {
+      "address": "0x2bc06b3571ab09d8c515be79a5984386875b46a7",
+      "txHash": "0x9f4dccf5b84dc61fb52f6c881ad6933418e36ce91286cc88e47d31d439122f59",
+      "blockNumber": "60408208",
+      "gasUsed": "640888",
+      "explorer": "https://sepolia.basescan.org/address/0x2bc06b3571ab09d8c515be79a5984386875b46a7",
+      "txExplorer": "https://sepolia.basescan.org/tx/0x9f4dccf5b84dc61fb52f6c881ad6933418e36ce91286cc88e47d31d439122f59"
+    },
+    "CampaignManager": {
+      "address": "0xbef6f93dad8541e890586c3be2876d9eedc993bd",
+      "txHash": "0x099d86638a53eb60aa87a62f9a967cef5912f4a34d7ad3532c395620faaded00",
+      "blockNumber": "60408217",
+      "gasUsed": "868144",
+      "explorer": "https://sepolia.basescan.org/address/0xbef6f93dad8541e890586c3be2876d9eedc993bd",
+      "txExplorer": "https://sepolia.basescan.org/tx/0x099d86638a53eb60aa87a62f9a967cef5912f4a34d7ad3532c395620faaded00"
+    },
+    "TestStockToken:testnet-sgNVDA": {
+      "address": "0xecefee39f7782e51f8ea3264828679a38cb86f90",
+      "txHash": "0x4f8992a74338f9610420c04f3be4a6223487c5e11d002a1e2195646a19e57e8a",
+      "blockNumber": "60408227",
+      "gasUsed": "814034",
+      "explorer": "https://sepolia.basescan.org/address/0xecefee39f7782e51f8ea3264828679a38cb86f90",
+      "txExplorer": "https://sepolia.basescan.org/tx/0x4f8992a74338f9610420c04f3be4a6223487c5e11d002a1e2195646a19e57e8a"
+    },
+    "TestStockToken:testnet-sgAAPL": {
+      "address": "0xe9dad132ab19219fb9a00cbb5012502edebda025",
+      "txHash": "0xcc00ee6e6b406205ea799318e609187e1e23b3043ada99242d7b153b489c150f",
+      "blockNumber": "60408245",
+      "gasUsed": "814034",
+      "explorer": "https://sepolia.basescan.org/address/0xe9dad132ab19219fb9a00cbb5012502edebda025",
+      "txExplorer": "https://sepolia.basescan.org/tx/0xcc00ee6e6b406205ea799318e609187e1e23b3043ada99242d7b153b489c150f"
+    }
+  },
+  "mintTransactions": [
+    {
+      "token": "sgNVDA",
+      "to": "0x00C363A0C3690Fed9A13bB5b5acd4c32818BDC9E",
+      "amount": "1000",
+      "txHash": "0xad42964d25d98df60b28c5bac06d92de2c03a720213121d7512d338dbf11b731",
+      "explorer": "https://sepolia.basescan.org/tx/0xad42964d25d98df60b28c5bac06d92de2c03a720213121d7512d338dbf11b731"
+    },
+    {
+      "token": "sgAAPL",
+      "to": "0x00C363A0C3690Fed9A13bB5b5acd4c32818BDC9E",
+      "amount": "1000",
+      "txHash": "0x7f71a0ef89e2640cb73bd545123f7f7db4a946b119b4d4dc0c54fa33994afc94",
+      "explorer": "https://sepolia.basescan.org/tx/0x7f71a0ef89e2640cb73bd545123f7f7db4a946b119b4d4dc0c54fa33994afc94"
+    }
+  ],
+  "giftsOnChain": [
+    {
+      "id": "74ecd719-c483-4f0a-8df6-a935aacec44f",
+      "public_id": "v3sUPD4g",
+      "onchain_id": "1",
+      "status": "CLAIMED",
+      "amount_units": "25",
+      "sender_address": "0x00C363A0C3690Fed9A13bB5b5acd4c32818BDC9E",
+      "recipient_address": "0x8bCcF9490D30EA53C7d7931D6933c50ee0910f4f",
+      "fund_tx_hash": "0xae441e9df27bc703570656cb77d4db71d13424fe40fba7c6038e7975a6fdaa65",
+      "claim_tx_hash": "0x0a0cda6c17c2409de61333b2a30421e13bf47adbc04190295bfbd60414068568",
+      "refund_tx_hash": null,
+      "fundTxExplorer": "https://sepolia.basescan.org/tx/0xae441e9df27bc703570656cb77d4db71d13424fe40fba7c6038e7975a6fdaa65",
+      "claimTxExplorer": "https://sepolia.basescan.org/tx/0x0a0cda6c17c2409de61333b2a30421e13bf47adbc04190295bfbd60414068568",
+      "refundTxExplorer": null
+    },
+    {
+      "id": "8d32a011-7c2d-48d0-9311-b47f745b2261",
+      "public_id": "pTNH-3CF",
+      "onchain_id": "2",
+      "status": "REFUNDED",
+      "amount_units": "10",
+      "sender_address": "0x00C363A0C3690Fed9A13bB5b5acd4c32818BDC9E",
+      "recipient_address": null,
+      "fund_tx_hash": "0xfd156f8e11ded3de73ef788bb4f9b2f62a8bf04011145bd74167de24752c6841",
+      "claim_tx_hash": null,
+      "refund_tx_hash": "0xa7486e5ab06c6dcc55ee2fab6f86f04a3c6f8ea36d9fe3ac5404a8ff868c2916",
+      "fundTxExplorer": "https://sepolia.basescan.org/tx/0xfd156f8e11ded3de73ef788bb4f9b2f62a8bf04011145bd74167de24752c6841",
+      "claimTxExplorer": null,
+      "refundTxExplorer": "https://sepolia.basescan.org/tx/0xa7486e5ab06c6dcc55ee2fab6f86f04a3c6f8ea36d9fe3ac5404a8ff868c2916"
+    },
+    {
+      "id": "a9a8def4-7146-436a-9e82-e52824004a14",
+      "public_id": "si6n7Wa0",
+      "onchain_id": "3",
+      "status": "SENT",
+      "amount_units": "5",
+      "sender_address": "0xbEF6f93dAd8541E890586C3be2876d9eEDc993bD",
+      "recipient_address": "0x8bCcF9490D30EA53C7d7931D6933c50ee0910f4f",
+      "fund_tx_hash": "0x88975f67fb6a6b04eac816066f9fabd3a3327d0d0e81372653a0e4ad1eee4ce8",
+      "claim_tx_hash": null,
+      "refund_tx_hash": null,
+      "fundTxExplorer": "https://sepolia.basescan.org/tx/0x88975f67fb6a6b04eac816066f9fabd3a3327d0d0e81372653a0e4ad1eee4ce8",
+      "claimTxExplorer": null,
+      "refundTxExplorer": null
+    }
+  ],
+  "clubsOnChain": [
+    {
+      "id": "d0425fdf-4420-4c93-88c4-7f2f4412571d",
+      "onchain_id": "1",
+      "name": "NVIDIA Testnet Stockholders Club",
+      "status": "ACTIVE",
+      "create_tx_hash": "0xea2d7e35a915b95c34cce13b40bda5578b23db9af18325bd78445fd88df449ad",
+      "createTxExplorer": "https://sepolia.basescan.org/tx/0xea2d7e35a915b95c34cce13b40bda5578b23db9af18325bd78445fd88df449ad"
+    }
+  ],
+  "campaignsOnChain": [
+    {
+      "id": "de7debf7-57b5-4a10-9c72-dcbe6975e589",
+      "onchain_id": "1",
+      "name": "Q4 Shareholder Rewards Campaign",
+      "status": "LAUNCHED",
+      "create_tx_hash": "0x642960b1cfb22f5f1c44151d81c7ff087258de4c5b0be636180824ee59c3e6b2",
+      "createTxExplorer": "https://sepolia.basescan.org/tx/0x642960b1cfb22f5f1c44151d81c7ff087258de4c5b0be636180824ee59c3e6b2"
+    }
+  ],
+  "indexedEventsCount": 25,
+  "indexedEvents": [
+    {
+      "contract_type": "TestStockToken",
+      "contract_address": "0xecefee39f7782e51f8ea3264828679a38cb86f90",
+      "event_name": "Approval",
+      "tx_hash": "0xa1ba2c3cfe3e12c9d1a4d0224a6f2daf1aebf9511d505e3a4294324109de41d7",
+      "block_number": "60411789",
+      "block_hash": "0x4704b130d19777dd1638c3dd2dc24bb5a9474e9f27ecf007d560bd220c3ba449",
+      "args": {
+        "owner": "0x00C363A0C3690Fed9A13bB5b5acd4c32818BDC9E",
+        "value": "2500000000",
+        "spender": "0x086976b59B388802Ac7B3A71Fa9F31EFf59f4BAD"
+      },
+      "txExplorer": "https://sepolia.basescan.org/tx/0xa1ba2c3cfe3e12c9d1a4d0224a6f2daf1aebf9511d505e3a4294324109de41d7"
+    },
+    {
+      "contract_type": "TestStockToken",
+      "contract_address": "0xecefee39f7782e51f8ea3264828679a38cb86f90",
+      "event_name": "Transfer",
+      "tx_hash": "0xae441e9df27bc703570656cb77d4db71d13424fe40fba7c6038e7975a6fdaa65",
+      "block_number": "60411798",
+      "block_hash": "0x252b3a0939f8bad62a8738ec5934f70a891b326eb225421cbfa25d175f689e7c",
+      "args": {
+        "to": "0x086976b59B388802Ac7B3A71Fa9F31EFf59f4BAD",
+        "from": "0x00C363A0C3690Fed9A13bB5b5acd4c32818BDC9E",
+        "value": "2500000000"
+      },
+      "txExplorer": "https://sepolia.basescan.org/tx/0xae441e9df27bc703570656cb77d4db71d13424fe40fba7c6038e7975a6fdaa65"
+    },
+    {
+      "contract_type": "GiftEscrow",
+      "contract_address": "0x086976b59b388802ac7b3a71fa9f31eff59f4bad",
+      "event_name": "GiftCreated",
+      "tx_hash": "0xae441e9df27bc703570656cb77d4db71d13424fe40fba7c6038e7975a6fdaa65",
+      "block_number": "60411798",
+      "block_hash": "0x252b3a0939f8bad62a8738ec5934f70a891b326eb225421cbfa25d175f689e7c",
+      "args": {
+        "id": "1",
+        "token": "0xecEFee39f7782E51f8ea3264828679A38cb86f90",
+        "amount": "2500000000",
+        "sender": "0x00C363A0C3690Fed9A13bB5b5acd4c32818BDC9E",
+        "unlockAt": "1795004225",
+        "expiresAt": "1795609025",
+        "recipient": "0x8bCcF9490D30EA53C7d7931D6933c50ee0910f4f",
+        "secretHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "messageHash": "0xe9d6f9929fababc214ea7b9c000b1983cad7236cf476e921ac544f679608d84a"
+      },
+      "txExplorer": "https://sepolia.basescan.org/tx/0xae441e9df27bc703570656cb77d4db71d13424fe40fba7c6038e7975a6fdaa65"
+    },
+    {
+      "contract_type": "GiftEscrow",
+      "contract_address": "0x086976b59b388802ac7b3a71fa9f31eff59f4bad",
+      "event_name": "GiftFunded",
+      "tx_hash": "0xae441e9df27bc703570656cb77d4db71d13424fe40fba7c6038e7975a6fdaa65",
+      "block_number": "60411798",
+      "block_hash": "0x252b3a0939f8bad62a8738ec5934f70a891b326eb225421cbfa25d175f689e7c",
+      "args": {
+        "id": "1",
+        "token": "0xecEFee39f7782E51f8ea3264828679A38cb86f90",
+        "amount": "2500000000",
+        "sender": "0x00C363A0C3690Fed9A13bB5b5acd4c32818BDC9E"
+      },
+      "txExplorer": "https://sepolia.basescan.org/tx/0xae441e9df27bc703570656cb77d4db71d13424fe40fba7c6038e7975a6fdaa65"
+    },
+    {
+      "contract_type": "TestStockToken",
+      "contract_address": "0xecefee39f7782e51f8ea3264828679a38cb86f90",
+      "event_name": "Transfer",
+      "tx_hash": "0x0a0cda6c17c2409de61333b2a30421e13bf47adbc04190295bfbd60414068568",
+      "block_number": "60411811",
+      "block_hash": "0x14a140c163fd8b00bf02db7a1d61bb5e33a17bef3f7ea1bd9f5aad9318868c15",
+      "args": {
+        "to": "0x8bCcF9490D30EA53C7d7931D6933c50ee0910f4f",
+        "from": "0x086976b59B388802Ac7B3A71Fa9F31EFf59f4BAD",
+        "value": "2500000000"
+      },
+      "txExplorer": "https://sepolia.basescan.org/tx/0x0a0cda6c17c2409de61333b2a30421e13bf47adbc04190295bfbd60414068568"
+    },
+    {
+      "contract_type": "GiftEscrow",
+      "contract_address": "0x086976b59b388802ac7b3a71fa9f31eff59f4bad",
+      "event_name": "GiftClaimed",
+      "tx_hash": "0x0a0cda6c17c2409de61333b2a30421e13bf47adbc04190295bfbd60414068568",
+      "block_number": "60411811",
+      "block_hash": "0x14a140c163fd8b00bf02db7a1d61bb5e33a17bef3f7ea1bd9f5aad9318868c15",
+      "args": {
+        "id": "1",
+        "amount": "2500000000",
+        "claimer": "0x8bCcF9490D30EA53C7d7931D6933c50ee0910f4f"
+      },
+      "txExplorer": "https://sepolia.basescan.org/tx/0x0a0cda6c17c2409de61333b2a30421e13bf47adbc04190295bfbd60414068568"
+    },
+    {
+      "contract_type": "TestStockToken",
+      "contract_address": "0xe9dad132ab19219fb9a00cbb5012502edebda025",
+      "event_name": "Approval",
+      "tx_hash": "0x2c46190832890f5edd7b5a2f97761c8c2570dbea8d10138a41c3ed2a685f9b11",
+      "block_number": "60411823",
+      "block_hash": "0xd2bd200841acd24380c1f4509c38d04187ad54a3d722acb1b40d15f51aa8bd66",
+      "args": {
+        "owner": "0x00C363A0C3690Fed9A13bB5b5acd4c32818BDC9E",
+        "value": "1000000000",
+        "spender": "0x086976b59B388802Ac7B3A71Fa9F31EFf59f4BAD"
+      },
+      "txExplorer": "https://sepolia.basescan.org/tx/0x2c46190832890f5edd7b5a2f97761c8c2570dbea8d10138a41c3ed2a685f9b11"
+    },
+    {
+      "contract_type": "TestStockToken",
+      "contract_address": "0xe9dad132ab19219fb9a00cbb5012502edebda025",
+      "event_name": "Transfer",
+      "tx_hash": "0xfd156f8e11ded3de73ef788bb4f9b2f62a8bf04011145bd74167de24752c6841",
+      "block_number": "60411832",
+      "block_hash": "0xff701cfd515a70b9298e4cbddefdcffaad00b108c3bbc99259a09f9ccee03de7",
+      "args": {
+        "to": "0x086976b59B388802Ac7B3A71Fa9F31EFf59f4BAD",
+        "from": "0x00C363A0C3690Fed9A13bB5b5acd4c32818BDC9E",
+        "value": "1000000000"
+      },
+      "txExplorer": "https://sepolia.basescan.org/tx/0xfd156f8e11ded3de73ef788bb4f9b2f62a8bf04011145bd74167de24752c6841"
+    },
+    {
+      "contract_type": "GiftEscrow",
+      "contract_address": "0x086976b59b388802ac7b3a71fa9f31eff59f4bad",
+      "event_name": "GiftCreated",
+      "tx_hash": "0xfd156f8e11ded3de73ef788bb4f9b2f62a8bf04011145bd74167de24752c6841",
+      "block_number": "60411832",
+      "block_hash": "0xff701cfd515a70b9298e4cbddefdcffaad00b108c3bbc99259a09f9ccee03de7",
+      "args": {
+        "id": "2",
+        "token": "0xE9dAd132AB19219fB9A00CBB5012502eDeBdA025",
+        "amount": "1000000000",
+        "sender": "0x00C363A0C3690Fed9A13bB5b5acd4c32818BDC9E",
+        "unlockAt": "1795004232",
+        "expiresAt": "1795609032",
+        "recipient": "0x0000000000000000000000000000000000000000",
+        "secretHash": "0x2c373807cb4d9c8dc0bd6e35133bc57491df5a37afdd63c76f95e7f97c0613ad",
+        "messageHash": "0xb9b5231afbaf1cc5601b6066c57d1ecf17d84feda74a4b7f14f26a1ab0ed2726"
+      },
+      "txExplorer": "https://sepolia.basescan.org/tx/0xfd156f8e11ded3de73ef788bb4f9b2f62a8bf04011145bd74167de24752c6841"
+    },
+    {
+      "contract_type": "GiftEscrow",
+      "contract_address": "0x086976b59b388802ac7b3a71fa9f31eff59f4bad",
+      "event_name": "GiftFunded",
+      "tx_hash": "0xfd156f8e11ded3de73ef788bb4f9b2f62a8bf04011145bd74167de24752c6841",
+      "block_number": "60411832",
+      "block_hash": "0xff701cfd515a70b9298e4cbddefdcffaad00b108c3bbc99259a09f9ccee03de7",
+      "args": {
+        "id": "2",
+        "token": "0xE9dAd132AB19219fB9A00CBB5012502eDeBdA025",
+        "amount": "1000000000",
+        "sender": "0x00C363A0C3690Fed9A13bB5b5acd4c32818BDC9E"
+      },
+      "txExplorer": "https://sepolia.basescan.org/tx/0xfd156f8e11ded3de73ef788bb4f9b2f62a8bf04011145bd74167de24752c6841"
+    },
+    {
+      "contract_type": "GiftEscrow",
+      "contract_address": "0x086976b59b388802ac7b3a71fa9f31eff59f4bad",
+      "event_name": "GiftCancelled",
+      "tx_hash": "0xce15d8ca12f4ddd25efd5995b26f48dbad47f90003409f89e10a1eb77a36fcbd",
+      "block_number": "60411843",
+      "block_hash": "0x86d418a0c70234fb4d45c9cd7d04843809a74d9593b30f8a1301bf0d59f480b4",
+      "args": {
+        "id": "2",
+        "sender": "0x00C363A0C3690Fed9A13bB5b5acd4c32818BDC9E"
+      },
+      "txExplorer": "https://sepolia.basescan.org/tx/0xce15d8ca12f4ddd25efd5995b26f48dbad47f90003409f89e10a1eb77a36fcbd"
+    },
+    {
+      "contract_type": "TestStockToken",
+      "contract_address": "0xe9dad132ab19219fb9a00cbb5012502edebda025",
+      "event_name": "Transfer",
+      "tx_hash": "0xa7486e5ab06c6dcc55ee2fab6f86f04a3c6f8ea36d9fe3ac5404a8ff868c2916",
+      "block_number": "60411853",
+      "block_hash": "0x11c3bfcca7a574c707637112f38a086bdbf0a0a81d11a8f6855da6beea82d731",
+      "args": {
+        "to": "0x00C363A0C3690Fed9A13bB5b5acd4c32818BDC9E",
+        "from": "0x086976b59B388802Ac7B3A71Fa9F31EFf59f4BAD",
+        "value": "1000000000"
+      },
+      "txExplorer": "https://sepolia.basescan.org/tx/0xa7486e5ab06c6dcc55ee2fab6f86f04a3c6f8ea36d9fe3ac5404a8ff868c2916"
+    },
+    {
+      "contract_type": "GiftEscrow",
+      "contract_address": "0x086976b59b388802ac7b3a71fa9f31eff59f4bad",
+      "event_name": "GiftRefunded",
+      "tx_hash": "0xa7486e5ab06c6dcc55ee2fab6f86f04a3c6f8ea36d9fe3ac5404a8ff868c2916",
+      "block_number": "60411853",
+      "block_hash": "0x11c3bfcca7a574c707637112f38a086bdbf0a0a81d11a8f6855da6beea82d731",
+      "args": {
+        "id": "2",
+        "amount": "1000000000",
+        "sender": "0x00C363A0C3690Fed9A13bB5b5acd4c32818BDC9E"
+      },
+      "txExplorer": "https://sepolia.basescan.org/tx/0xa7486e5ab06c6dcc55ee2fab6f86f04a3c6f8ea36d9fe3ac5404a8ff868c2916"
+    },
+    {
+      "contract_type": "ClubRegistry",
+      "contract_address": "0x20f061d8fe917a7fd9e4d225cd43ae9fe7da1932",
+      "event_name": "ClubCreated",
+      "tx_hash": "0xea2d7e35a915b95c34cce13b40bda5578b23db9af18325bd78445fd88df449ad",
+      "block_number": "60411863",
+      "block_hash": "0x8ffb151f0535570249b822d8752e683958f94d16bd20b5b47439b58e8ac94231",
+      "args": {
+        "id": "1",
+        "name": "NVIDIA Testnet Stockholders Club",
+        "admin": "0x00C363A0C3690Fed9A13bB5b5acd4c32818BDC9E",
+        "token": "0xecEFee39f7782E51f8ea3264828679A38cb86f90"
+      },
+      "txExplorer": "https://sepolia.basescan.org/tx/0xea2d7e35a915b95c34cce13b40bda5578b23db9af18325bd78445fd88df449ad"
+    },
+    {
+      "contract_type": "ClubRegistry",
+      "contract_address": "0x20f061d8fe917a7fd9e4d225cd43ae9fe7da1932",
+      "event_name": "TierAdded",
+      "tx_hash": "0x333ad730cd37cd0481b8e55bc107877a0661c91a34d70c2cc84d7bfc8ce3277f",
+      "block_number": "60411873",
+      "block_hash": "0x2298bf3fa9d9030f060f8354df5b9abb77aa8ade69906fd6c63e77e71e4435ec",
+      "args": {
+        "name": "Founder Tier (20+ sgNVDA)",
+        "clubId": "1",
+        "tierId": "1",
+        "minBalance": "2000000000"
+      },
+      "txExplorer": "https://sepolia.basescan.org/tx/0x333ad730cd37cd0481b8e55bc107877a0661c91a34d70c2cc84d7bfc8ce3277f"
+    },
+    {
+      "contract_type": "ClubRegistry",
+      "contract_address": "0x20f061d8fe917a7fd9e4d225cd43ae9fe7da1932",
+      "event_name": "BenefitAdded",
+      "tx_hash": "0xa340a6b8dcaa9f5ed24c4153325181a763e9e0cd54414a8615108b39b84b0f88",
+      "block_number": "60411882",
+      "block_hash": "0xae79f1ff992103ca4a70e26a3d91ce6e5d4d37383b287b1e99e58d91eff5fed4",
+      "args": {
+        "name": "Priority Investor Briefing & Discord Role",
+        "clubId": "1",
+        "tierId": "1",
+        "benefitId": "1"
+      },
+      "txExplorer": "https://sepolia.basescan.org/tx/0xa340a6b8dcaa9f5ed24c4153325181a763e9e0cd54414a8615108b39b84b0f88"
+    },
+    {
+      "contract_type": "MembershipManager",
+      "contract_address": "0x2bc06b3571ab09d8c515be79a5984386875b46a7",
+      "event_name": "MembershipActivated",
+      "tx_hash": "0x2daf9586edac713cf9c42f42027d898f9262a83b291f3e96225e165e11f7874f",
+      "block_number": "60411893",
+      "block_hash": "0x59d2a3dcac0db4564db72627147ea2abac50343dc9eec08f143b4c47a7950864",
+      "args": {
+        "clubId": "1",
+        "member": "0x8bCcF9490D30EA53C7d7931D6933c50ee0910f4f",
+        "tierId": "1",
+        "balance": "2500000000"
+      },
+      "txExplorer": "https://sepolia.basescan.org/tx/0x2daf9586edac713cf9c42f42027d898f9262a83b291f3e96225e165e11f7874f"
+    },
+    {
+      "contract_type": "TestStockToken",
+      "contract_address": "0xe9dad132ab19219fb9a00cbb5012502edebda025",
+      "event_name": "Approval",
+      "tx_hash": "0x979657d522b98c32fca77ff40580c3b89465ee52e796756066d7cbf327f04401",
+      "block_number": "60411898",
+      "block_hash": "0xc26cbfd54807b4c56a26f367e1967f55eba21dbe68d091188bdcb4c40ed1aa36",
+      "args": {
+        "owner": "0x00C363A0C3690Fed9A13bB5b5acd4c32818BDC9E",
+        "value": "500000000",
+        "spender": "0xbEF6f93dAd8541E890586C3be2876d9eEDc993bD"
+      },
+      "txExplorer": "https://sepolia.basescan.org/tx/0x979657d522b98c32fca77ff40580c3b89465ee52e796756066d7cbf327f04401"
+    },
+    {
+      "contract_type": "TestStockToken",
+      "contract_address": "0xe9dad132ab19219fb9a00cbb5012502edebda025",
+      "event_name": "Transfer",
+      "tx_hash": "0x642960b1cfb22f5f1c44151d81c7ff087258de4c5b0be636180824ee59c3e6b2",
+      "block_number": "60411907",
+      "block_hash": "0x48710e6272839da6ec34888862e3e1ae5d1d99bf52bb272918a23524a65b130f",
+      "args": {
+        "to": "0xbEF6f93dAd8541E890586C3be2876d9eEDc993bD",
+        "from": "0x00C363A0C3690Fed9A13bB5b5acd4c32818BDC9E",
+        "value": "500000000"
+      },
+      "txExplorer": "https://sepolia.basescan.org/tx/0x642960b1cfb22f5f1c44151d81c7ff087258de4c5b0be636180824ee59c3e6b2"
+    },
+    {
+      "contract_type": "CampaignManager",
+      "contract_address": "0xbef6f93dad8541e890586c3be2876d9eedc993bd",
+      "event_name": "CampaignCreated",
+      "tx_hash": "0x642960b1cfb22f5f1c44151d81c7ff087258de4c5b0be636180824ee59c3e6b2",
+      "block_number": "60411907",
+      "block_hash": "0x48710e6272839da6ec34888862e3e1ae5d1d99bf52bb272918a23524a65b130f",
+      "args": {
+        "id": "1",
+        "admin": "0x00C363A0C3690Fed9A13bB5b5acd4c32818BDC9E",
+        "token": "0xE9dAd132AB19219fB9A00CBB5012502eDeBdA025",
+        "budget": "500000000",
+        "endsAt": "1795263447",
+        "perGift": "500000000"
+      },
+      "txExplorer": "https://sepolia.basescan.org/tx/0x642960b1cfb22f5f1c44151d81c7ff087258de4c5b0be636180824ee59c3e6b2"
+    },
+    {
+      "contract_type": "TestStockToken",
+      "contract_address": "0xe9dad132ab19219fb9a00cbb5012502edebda025",
+      "event_name": "Approval",
+      "tx_hash": "0x88975f67fb6a6b04eac816066f9fabd3a3327d0d0e81372653a0e4ad1eee4ce8",
+      "block_number": "60411918",
+      "block_hash": "0x00b88845b5072bdd8c29f02885fc4d9a515b324cd95375aa7b4df7cc3e3801ff",
+      "args": {
+        "owner": "0xbEF6f93dAd8541E890586C3be2876d9eEDc993bD",
+        "value": "500000000",
+        "spender": "0x086976b59B388802Ac7B3A71Fa9F31EFf59f4BAD"
+      },
+      "txExplorer": "https://sepolia.basescan.org/tx/0x88975f67fb6a6b04eac816066f9fabd3a3327d0d0e81372653a0e4ad1eee4ce8"
+    },
+    {
+      "contract_type": "TestStockToken",
+      "contract_address": "0xe9dad132ab19219fb9a00cbb5012502edebda025",
+      "event_name": "Transfer",
+      "tx_hash": "0x88975f67fb6a6b04eac816066f9fabd3a3327d0d0e81372653a0e4ad1eee4ce8",
+      "block_number": "60411918",
+      "block_hash": "0x00b88845b5072bdd8c29f02885fc4d9a515b324cd95375aa7b4df7cc3e3801ff",
+      "args": {
+        "to": "0x086976b59B388802Ac7B3A71Fa9F31EFf59f4BAD",
+        "from": "0xbEF6f93dAd8541E890586C3be2876d9eEDc993bD",
+        "value": "500000000"
+      },
+      "txExplorer": "https://sepolia.basescan.org/tx/0x88975f67fb6a6b04eac816066f9fabd3a3327d0d0e81372653a0e4ad1eee4ce8"
+    },
+    {
+      "contract_type": "GiftEscrow",
+      "contract_address": "0x086976b59b388802ac7b3a71fa9f31eff59f4bad",
+      "event_name": "GiftCreated",
+      "tx_hash": "0x88975f67fb6a6b04eac816066f9fabd3a3327d0d0e81372653a0e4ad1eee4ce8",
+      "block_number": "60411918",
+      "block_hash": "0x00b88845b5072bdd8c29f02885fc4d9a515b324cd95375aa7b4df7cc3e3801ff",
+      "args": {
+        "id": "3",
+        "token": "0xE9dAd132AB19219fB9A00CBB5012502eDeBdA025",
+        "amount": "500000000",
+        "sender": "0xbEF6f93dAd8541E890586C3be2876d9eEDc993bD",
+        "unlockAt": "0",
+        "expiresAt": "1795263447",
+        "recipient": "0x8bCcF9490D30EA53C7d7931D6933c50ee0910f4f",
+        "secretHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "messageHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "txExplorer": "https://sepolia.basescan.org/tx/0x88975f67fb6a6b04eac816066f9fabd3a3327d0d0e81372653a0e4ad1eee4ce8"
+    },
+    {
+      "contract_type": "GiftEscrow",
+      "contract_address": "0x086976b59b388802ac7b3a71fa9f31eff59f4bad",
+      "event_name": "GiftFunded",
+      "tx_hash": "0x88975f67fb6a6b04eac816066f9fabd3a3327d0d0e81372653a0e4ad1eee4ce8",
+      "block_number": "60411918",
+      "block_hash": "0x00b88845b5072bdd8c29f02885fc4d9a515b324cd95375aa7b4df7cc3e3801ff",
+      "args": {
+        "id": "3",
+        "token": "0xE9dAd132AB19219fB9A00CBB5012502eDeBdA025",
+        "amount": "500000000",
+        "sender": "0xbEF6f93dAd8541E890586C3be2876d9eEDc993bD"
+      },
+      "txExplorer": "https://sepolia.basescan.org/tx/0x88975f67fb6a6b04eac816066f9fabd3a3327d0d0e81372653a0e4ad1eee4ce8"
+    },
+    {
+      "contract_type": "CampaignManager",
+      "contract_address": "0xbef6f93dad8541e890586c3be2876d9eedc993bd",
+      "event_name": "CampaignGiftDispatched",
+      "tx_hash": "0x88975f67fb6a6b04eac816066f9fabd3a3327d0d0e81372653a0e4ad1eee4ce8",
+      "block_number": "60411918",
+      "block_hash": "0x00b88845b5072bdd8c29f02885fc4d9a515b324cd95375aa7b4df7cc3e3801ff",
+      "args": {
+        "id": "1",
+        "amount": "500000000",
+        "giftId": "3",
+        "recipient": "0x8bCcF9490D30EA53C7d7931D6933c50ee0910f4f"
+      },
+      "txExplorer": "https://sepolia.basescan.org/tx/0x88975f67fb6a6b04eac816066f9fabd3a3327d0d0e81372653a0e4ad1eee4ce8"
+    }
+  ],
+  "auditChain": {
+    "ok": true,
+    "entries": 59
+  },
+  "platformStats": {
+    "users": 2,
+    "wallets": 2,
+    "assets": 89,
+    "gifts": 3,
+    "transfers": 4,
+    "clubs": 1,
+    "memberships": 1,
+    "campaigns": 1,
+    "blockchain_events": 25,
+    "audit_logs": 59,
+    "notifications": 2,
+    "eligibility_checks": 5,
+    "giftsByStatus": [
+      {
+        "status": "CLAIMED",
+        "n": 1
+      },
+      {
+        "status": "REFUNDED",
+        "n": 1
+      },
+      {
+        "status": "SENT",
+        "n": 1
+      }
+    ],
+    "settlementChainId": 84532,
+    "catalogChainId": 8453,
+    "confirmationsRequired": 5
+  },
+  "health": {
+    "ok": true,
+    "service": "stockgifts-api",
+    "settlementChainId": 84532,
+    "catalogChainId": 8453,
+    "disclosure": {
+      "coinbase-b20": "REAL regulated tokenized equities (Coinbase B20) on Base MAINNET (8453). Issuer: Coinbase Onchain SPV Ltd (ADGM). Read-only catalog: real prices via Chainlink total-return feeds. Secondary transfers are permissionless but policy-gated; mint/redeem requires KYC (Authorized Participants). Gifting these tokens requires a mainnet deployment of StockGifts escrow — not enabled in this demo.",
+      "stockgifts-test": "TEST tokens on Base SEPOLIA (84532) or a local dev chain, issued by the StockGifts test issuer for demonstrating the gift/escrow/club mechanics. NOT real securities, NOT redeemable, NO economic value. Every transfer shown for these assets is a real on-chain transaction on the TEST network, clearly labeled as such."
+    },
+    "time": "2026-11-18T12:18:57.983Z"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "@stockgifts/contracts",
+  "private": true,
+  "version": "0.1.0",
+  "dependencies": {
+    "@openzeppelin/contracts": "5.0.2",
+    "solc": "0.8.24",
+    "ganache": "^7.9.2",
+    "viem": "^2.21.55"
+  }
+}

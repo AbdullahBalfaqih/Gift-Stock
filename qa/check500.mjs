@@ -1,0 +1,10 @@
+import { chromium } from 'playwright-core';
+const browser = await chromium.launch({ executablePath: '/tmp/chromium' });
+const page = await browser.newPage();
+const failed = [];
+page.on('requestfailed', (r) => failed.push('FAILED: ' + r.url().slice(0, 100)));
+page.on('response', (r) => { if (r.status() >= 400) failed.push(r.status() + ': ' + r.url().slice(0, 100)); });
+await page.goto('http://127.0.0.1:3000/', { waitUntil: 'networkidle', timeout: 30000 });
+await page.waitForTimeout(2000);
+console.log(JSON.stringify(failed, null, 1));
+await browser.close();
