@@ -1,7 +1,10 @@
 ﻿/**
- * Header regression check: once a wallet is linked, the landing nav must show the
- * account chip (not "Connect"), the dropdown must offer Dashboard, and the
- * dashboard link must navigate.
+ * Header + sign-in regression check.
+ *
+ * Once a wallet is linked, the landing nav must show the account chip (not
+ * "Connect"), the dropdown must offer Dashboard, clicking it must land on the
+ * dashboard gate WITHOUT auto-prompting a signature, and the explicit "Sign in"
+ * button must complete SIWE and reveal the dashboard.
  *
  * Runs against a deployed URL with a mocked injected wallet + mocked SIWE
  * endpoints, so no real keys or database are needed.
@@ -32,20 +35,27 @@ const browser = await chromium.launch({ executablePath: executablePath() });
 const page = await browser.newPage({ viewport: { width: 1200, height: 720 } });
 
 const failures = [];
-const check = (ok, label) => { console.log(`${ok ? 'ok' : 'FAIL'} - ${label}`); if (!ok) failures.push(label); };
+const check = (ok, label) => { const line = `${ok ? 'ok' : 'FAIL'} - ${label}`; console.log(line); if (!ok) failures.push(label); };
 
 await page.route('**/api/auth/nonce', (r) => r.fulfill({ json: { nonce: 'qaNonce1234567890' } }));
-await page.route('**/api/auth/verify', (r) => r.fulfill({ json: { user: { id: 'qa', address: ADDRESS } } }));
+await page.route('**/api/auth/verify', (r) => r.fulfill({
+  json: { user: { id: 'qa', address: ADDRESS }, token: 'qa-token' },
+  headers: { 'set-cookie': 'sg_session=qa-token; Path=/; HttpOnly; SameSite=Lax' },
+}));
 await page.route('**/api/auth/me', (r) => r.fulfill({ json: { user: null } }));
 
 await page.addInitScript((addr) => {
+  window.__sgSignCount = 0;
   const provider = {
     isMetaMask: true,
     request: async ({ method }) => {
       if (method === 'eth_requestAccounts' || method === 'eth_accounts') return [addr];
       if (method === 'eth_chainId') return '0x14a34';
-      if (method === 'personal_sign') return '0x' + '11'.repeat(65);
       if (method === 'wallet_switchEthereumChain') return null;
+      if (method === 'personal_sign') {
+        window.__sgSignCount += 1;
+        return '0x' + '11'.repeat(65);
+      }
       return null;
     },
   };
@@ -72,7 +82,18 @@ check((await page.locator('a:has-text("Dashboard")').getAttribute('href')) === '
 
 await page.locator('a:has-text("Dashboard")').click();
 await page.waitForURL('**/gifts', { timeout: 30_000 }).catch(() => {});
-check(page.url().endsWith('/gifts'), 'Dashboard click navigates to the dashboard');
+await page.waitForTimeout(1_500);
+check(page.url().endsWith('/gifts'), 'Dashboard click lands on /gifts');
+check((await page.getByText('Sign in to continue').count()) > 0, 'dashboard gate asks for a signature');
+
+const signsBeforeClick = await page.evaluate(() => window.__sgSignCount || 0);
+check(signsBeforeClick === 0, 'no background signature prompt before clicking Sign in');
+
+await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+await page.getByText('Gifting Dashboard').waitFor({ timeout: 30_000 }).catch(() => {});
+check((await page.getByText('Gifting Dashboard').count()) > 0, 'Sign in opens the dashboard');
+const signsAfterClick = await page.evaluate(() => window.__sgSignCount || 0);
+check(signsAfterClick === 1, 'exactly one signature request was made');
 
 await browser.close();
 if (failures.length) { console.error(`\n${failures.length} check(s) failed`); process.exit(1); }

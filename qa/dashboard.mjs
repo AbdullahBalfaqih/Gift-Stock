@@ -74,10 +74,17 @@ await page.waitForFunction((s) => document.querySelector('.nav-actions')?.textCo
 await page.locator('.nav-actions button').first().click();
 await page.locator('a:has-text("Dashboard")').click();
 await page.waitForURL('**/gifts', { timeout: 30_000 }).catch(() => {});
-await page.waitForTimeout(3_000);
+await page.waitForTimeout(1_000);
 
 check(page.url().endsWith('/gifts'), 'dashboard URL stays on /gifts');
+check((await page.getByText('Sign in to continue').count()) > 0, 'dashboard gate asks for a signature');
+
+await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+await page.getByText('Gifting Dashboard').waitFor({ timeout: 30_000 }).catch(() => {});
+await page.waitForTimeout(1_500);
+
 const text = await page.locator('body').innerText();
+check((await page.getByText('Gifting Dashboard').count()) > 0, 'dashboard content renders after sign-in');
 check(!/Gifting\s+Gift tokenized stocks/.test(text), 'landing hero is gone');
 
 await page.screenshot({ path: 'qa/dashboard-smoke.png', fullPage: true });

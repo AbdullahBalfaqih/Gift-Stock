@@ -44,7 +44,7 @@ const FAQS = [
 ];
 
 export default function Landing() {
-  const { user, address, authed, disconnect, connectInjected, connectViaAddress, injectedProviders } = useWallet();
+  const { user, address, authed, disconnect, connectInjected, injectedProviders } = useWallet();
   const router = useRouter();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -79,12 +79,9 @@ export default function Landing() {
     await openWalletModal();
   };
 
-  /** Go to the dashboard, completing SIWE first when the wallet is linked but not signed in. */
-  const goToDashboard = async () => {
+  /** Open the dashboard. Signing in (if needed) happens there, on an explicit click. */
+  const goToDashboard = () => {
     setMenuOpen(false);
-    if (!authed && address) {
-      try { await connectViaAddress(address); } catch { /* AuthGuard handles it */ }
-    }
     router.push('/gifts');
   };
 
@@ -92,17 +89,6 @@ export default function Landing() {
     setMenuOpen(false);
     await disconnectAppKit();
     await disconnect();
-  };
-
-  const guardNav = (e: React.MouseEvent) => {
-    if (!authed) {
-      e.preventDefault();
-      if (address) {
-        connectViaAddress(address).catch(() => { /* stay on landing */ });
-      } else {
-        onConnect();
-      }
-    }
   };
 
   return (
@@ -116,9 +102,9 @@ export default function Landing() {
             </Link>
             <div className="nav-pill" suppressHydrationWarning>
               <Link href="/" className="nlink" suppressHydrationWarning>Home</Link>
-              <Link href="/assets" className="nlink" suppressHydrationWarning onClick={guardNav}>Assets</Link>
-              <Link href="/gifts" className="nlink" suppressHydrationWarning onClick={guardNav}>Gifts</Link>
-              <Link href="/clubs" className="nlink" suppressHydrationWarning onClick={guardNav}>Clubs</Link>
+              <Link href="/assets" className="nlink" suppressHydrationWarning>Assets</Link>
+              <Link href="/gifts" className="nlink" suppressHydrationWarning>Gifts</Link>
+              <Link href="/clubs" className="nlink" suppressHydrationWarning>Clubs</Link>
               <Link href="#faq" className="nlink" suppressHydrationWarning>FAQ</Link>
             </div>
             <div className="nav-actions" style={{ position: 'relative' }}>
@@ -144,7 +130,7 @@ export default function Landing() {
                     >
                       <Link
                         href="/gifts"
-                        onClick={(e) => { e.preventDefault(); void goToDashboard(); }}
+                        onClick={(e) => { e.preventDefault(); goToDashboard(); }}
                         style={{
                           display: 'block', padding: '9px 12px', borderRadius: 6,
                           fontSize: 13, fontWeight: 500, color: '#fff',

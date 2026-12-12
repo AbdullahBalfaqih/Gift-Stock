@@ -11,7 +11,7 @@
  *
  * `webpackIgnore: true` keeps the bundler from trying to process the CDN URL.
  */
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { useWallet } from './wallet';
 
 const PROJECT_ID = '67f34381083587b27e807ef27b042a51';
@@ -159,22 +159,19 @@ function normalizeAddress(raw?: string | null): string | undefined {
 }
 
 /**
- * Mounts AppKit + wires a connected address into the SIWE session.
+ * Mounts AppKit and mirrors its connected account into the wallet context.
  *
- * AppKit only tracks its own connection; the app needs a *server session* (SIWE).
- * We poll `getAddress()` (the documented core API — no namespace arg) and also
- * hook `subscribeProvider` when available. As soon as an address appears and we
- * are not already signed in, we run the SIWE flow via `connectViaAddress`.
+ * This bridge is intentionally PASSIVE: it only adopts the address for display.
+ * It never triggers a signature request. Signing in is an explicit user action
+ * (header Connect, the dashboard sign-in card, or a gift flow), so the wallet is
+ * not flooded with queued SIWE prompts on every page load / poll tick.
  */
 export function AppKitBridge({ children }: { children: ReactNode }) {
-  const { connectViaAddress, adoptAddress, authed } = useWallet();
-  const authedRef = useRef(authed);
-  useEffect(() => { authedRef.current = authed; }, [authed]);
+  const { adoptAddress } = useWallet();
 
   useEffect(() => {
     let cancelled = false;
-    let lastTried: string | null = null;
-    let cooldown: number | undefined;
+    let lastAdopted: string | null = null;
     let timer: number | undefined;
     let unsubscribe: (() => void) | undefined;
 
@@ -194,41 +191,30 @@ export function AppKitBridge({ children }: { children: ReactNode }) {
         }
       };
 
-      const tryWire = (raw?: string) => {
+      const adopt = (raw?: string) => {
         if ((window as any).__sgAppkitDisconnected) return;
         const addr = normalizeAddress(raw) ?? readAddress();
         if (!addr) return;
-        // Show the address in the header as soon as the wallet is linked, even
-        // before (or without) a completed SIWE signature.
-        adoptAddress(addr);
-        // Already have a real session — never re-prompt.
-        if (authedRef.current) return;
         const lc = addr.toLowerCase();
-        if (lc === lastTried) return;
-        lastTried = lc;
-        connectViaAddress(addr, (m) => signWithAppKit(m)).catch((err: any) => {
-          console.warn('[AppKit] SIWE sign-in after connect failed:', err);
-          // A user rejection (4001) should not nag; other errors may be transient.
-          if (err?.code === 4001 || /rejected|denied/i.test(err?.message || '')) return;
-          if (cooldown) window.clearTimeout(cooldown);
-          cooldown = window.setTimeout(() => { lastTried = null; }, 6000);
-        });
+        if (lc === lastAdopted) return;
+        lastAdopted = lc;
+        adoptAddress(addr);
       };
 
       // Immediate attempt + light polling fallback (covers persisted connections).
-      tryWire();
-      timer = window.setInterval(() => tryWire(), 1200);
+      adopt();
+      timer = window.setInterval(() => adopt(), 1500);
 
       // Push-based hooks (fire the moment the wallet connects) when present.
       try {
         if (typeof appkit.subscribeAccount === 'function') {
           unsubscribe = appkit.subscribeAccount((account: any) => {
             const addr = normalizeAddress(account?.address ?? account?.caipAddress);
-            if (addr) tryWire(addr);
+            if (addr) adopt(addr);
           }, EVM_NAMESPACE) || undefined;
         } else if (typeof appkit.subscribeProvider === 'function') {
           unsubscribe = appkit.subscribeProvider((state: any) => {
-            if (state?.isConnected) tryWire(state?.address);
+            if (state?.isConnected) adopt(state?.address);
           }) || undefined;
         }
       } catch { /* optional */ }
@@ -237,10 +223,9 @@ export function AppKitBridge({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
       if (timer) window.clearInterval(timer);
-      if (cooldown) window.clearTimeout(cooldown);
       try { if (typeof unsubscribe === 'function') unsubscribe(); } catch { /* ignore */ }
     };
-  }, [connectViaAddress, adoptAddress]);
+  }, [adoptAddress]);
 
   return <>{children}</>;
 }
