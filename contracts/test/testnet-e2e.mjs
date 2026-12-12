@@ -11,7 +11,7 @@ import { privateKeyToAccount, generatePrivateKey } from 'viem/accounts';
 import { SiweMessage } from 'siwe';
 
 const ROOT = process.cwd();
-const API = process.env.API_URL ?? 'http://127.0.0.1:4000';
+const API = process.env.API_URL ?? 'http://127.0.0.1:4000/api';
 const ORIGIN = process.env.WEB_ORIGIN ?? 'http://localhost:3000';
 const RPC = process.env.SETTLEMENT_RPC_URL ?? 'https://sepolia.base.org';
 const EXPLORER = 'https://sepolia.basescan.org';

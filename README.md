@@ -247,6 +247,34 @@ npm run web
 
 Open `http://localhost:3000`. Connect any EIP-1193 or EIP-6963 wallet on Base Sepolia to send, claim, and manage gifts.
 
+The backend serves every route under `/api` (e.g. `http://localhost:4000/api/health`). Locally, Next.js proxies the browser's `/api/*` calls to port 4000; on Vercel the top-level rewrite in `vercel.json` does the same job.
+
+### Deploy on Vercel (Services)
+
+The repository root is a single Vercel project with two services, configured in `vercel.json`:
+
+| Service | Root | Public path |
+|---|---|---|
+| `web` (Next.js) | `apps/web` | `/*` |
+| `backend` (NestJS) | `backend` | `/api/*` |
+
+```bash
+npm i -g vercel
+vercel link
+# Set the environment variables from the Configuration section in the Vercel
+# project (DATABASE_URL and JWT_SECRET are required; REDIS_URL is optional —
+# background jobs fall back to in-process timers when Redis is unavailable).
+vercel deploy --prod
+```
+
+Before the first deploy, point `DATABASE_URL` at a hosted PostgreSQL instance (for example Neon or Vercel Postgres) and apply the schema once against it:
+
+```bash
+DATABASE_URL='postgres://…' npm run migrate
+```
+
+The embedded PostgreSQL/Redis launchers and the port-5434 default only apply to local development. The indexer and job timers run inside the backend function, so they are best-effort on serverless and may be throttled between requests.
+
 ---
 
 ## Verification and Tests

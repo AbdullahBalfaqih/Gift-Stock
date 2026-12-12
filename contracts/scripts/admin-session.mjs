@@ -6,7 +6,7 @@ import path from 'node:path';
 import { privateKeyToAccount } from 'viem/accounts';
 import { SiweMessage } from 'siwe';
 
-const API = process.env.API_URL ?? 'http://127.0.0.1:4000';
+const API = process.env.API_URL ?? 'http://127.0.0.1:4000/api';
 const ORIGIN = process.env.WEB_ORIGIN ?? 'http://localhost:3000';
 const { key } = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'contracts', '.deployer.json'), 'utf8'));
 const account = privateKeyToAccount(key);

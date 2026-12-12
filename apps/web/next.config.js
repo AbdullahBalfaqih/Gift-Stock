@@ -14,6 +14,13 @@ try {
 
 const SETTLEMENT_RPC_URL = process.env.SETTLEMENT_RPC_URL || 'https://sepolia.base.org';
 
+// Local dev: the browser calls /api/* and Next.js proxies it to the backend on
+// port 4000 (keeping the /api prefix, which the backend serves). On Vercel the
+// top-level vercel.json rewrite sends /api/* straight to the backend service,
+// so the proxy is skipped to avoid routing the same path twice.
+const BACKEND_URL = process.env.BACKEND_URL || 'http://127.0.0.1:4000';
+const IS_VERCEL = Boolean(process.env.VERCEL);
+
 const nextConfig = {
   reactStrictMode: true,
   env: {
@@ -22,10 +29,11 @@ const nextConfig = {
     NEXT_PUBLIC_EXPLORER_URL: process.env.EXPLORER_URL || 'https://sepolia.basescan.org',
   },
   async rewrites() {
-    return [
-      { source: '/api/:path*', destination: 'http://127.0.0.1:4000/:path*' },
-      { source: '/rpc', destination: SETTLEMENT_RPC_URL },
-    ];
+    const rules = [{ source: '/rpc', destination: SETTLEMENT_RPC_URL }];
+    if (!IS_VERCEL) {
+      rules.unshift({ source: '/api/:path*', destination: `${BACKEND_URL}/api/:path*` });
+    }
+    return rules;
   },
 };
 module.exports = nextConfig;

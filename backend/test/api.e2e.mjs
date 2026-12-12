@@ -4,7 +4,7 @@ import { createWalletClient, createPublicClient, http, defineChain, parseUnits, 
 import { privateKeyToAccount } from 'viem/accounts';
 import { SiweMessage } from 'siwe';
 
-const API = process.env.API_URL ?? 'http://127.0.0.1:4000';
+const API = process.env.API_URL ?? 'http://127.0.0.1:4000/api';
 const RPC = process.env.SETTLEMENT_RPC_URL ?? 'http://127.0.0.1:8545';
 const CHAIN_ID = Number(process.env.SETTLEMENT_CHAIN_ID ?? 1337);
 const chain = defineChain({ id: CHAIN_ID, name: 'Test', nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 }, rpcUrls: { default: { http: [RPC] } } });
