@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Header regression check: once a wallet is linked, the landing nav must show the
  * account chip (not "Connect"), the dropdown must offer Dashboard, and the
  * dashboard link must navigate.
@@ -14,8 +14,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const BASE_URL = process.env.BASE_URL || 'https://gift-stock-kappa.vercel.app';
-const ADDRESS = '0x1234567890abcdef1234567890abcdef12345678';
-const SHORT = ADDRESS.slice(0, 6) + '…' + ADDRESS.slice(-4);
+// EIP-55 checksummed — SIWE rejects addresses with a bad checksum.
+const ADDRESS = '0x1234567890AbcdEF1234567890aBcdef12345678';
+const SHORT = ADDRESS.slice(0, 6) + '\u2026' + ADDRESS.slice(-4);
 
 function executablePath() {
   if (process.env.PLAYWRIGHT_CHROMIUM) return process.env.PLAYWRIGHT_CHROMIUM;
@@ -33,7 +34,7 @@ const page = await browser.newPage({ viewport: { width: 1200, height: 720 } });
 const failures = [];
 const check = (ok, label) => { console.log(`${ok ? 'ok' : 'FAIL'} - ${label}`); if (!ok) failures.push(label); };
 
-await page.route('**/api/auth/nonce', (r) => r.fulfill({ json: { nonce: 'qa-nonce' } }));
+await page.route('**/api/auth/nonce', (r) => r.fulfill({ json: { nonce: 'qaNonce1234567890' } }));
 await page.route('**/api/auth/verify', (r) => r.fulfill({ json: { user: { id: 'qa', address: ADDRESS } } }));
 await page.route('**/api/auth/me', (r) => r.fulfill({ json: { user: null } }));
 
