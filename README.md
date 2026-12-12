@@ -271,6 +271,9 @@ Before the first deploy, point `DATABASE_URL` at a hosted PostgreSQL instance (f
 
 ```bash
 DATABASE_URL='postgres://…' npm run migrate
+# Optional: seed the demo issuer + Base Sepolia test tokens so the dashboard
+# has assets to gift on a fresh database.
+DATABASE_URL='postgres://…' npm run seed
 ```
 
 The embedded PostgreSQL/Redis launchers and the port-5434 default only apply to local development. The indexer and job timers run inside the backend function, so they are best-effort on serverless and may be throttled between requests.

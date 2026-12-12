@@ -12,6 +12,7 @@
     "db": "node infrastructure/scripts/db.mjs",
     "redis": "node infrastructure/scripts/redis.mjs",
     "migrate": "node infrastructure/scripts/migrate.mjs",
+    "seed": "node infrastructure/scripts/seed-demo.mjs",
     "compile": "node contracts/scripts/compile.mjs",
     "chain": "node contracts/scripts/demo-chain.mjs",
     "bootstrap": "node contracts/scripts/bootstrap.mjs",
