@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useWallet } from '@/lib/wallet';
 import { shortAddr } from '@/lib/api';
-import { AppKitBridge, openWalletModal, disconnectAppKit } from '@/lib/appkit-cdn';
+import { AppKitBridge, openWalletModal, signWithAppKit, disconnectAppKit } from '@/lib/appkit-cdn';
 
 /* clean scroll-in motion via Framer Motion (design tokens unchanged) */
 const reveal = {
@@ -44,12 +44,16 @@ const FAQS = [
 ];
 
 export default function Landing() {
-  const { user, address, authed, disconnect, connectInjected, injectedProviders } = useWallet();
+  const { user, address, authed, disconnect, connectInjected, connectViaAddress, injectedProviders } = useWallet();
   const router = useRouter();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [signBusy, setSignBusy] = useState(false);
+  const [signError, setSignError] = useState<string | null>(null);
 
-  const onConnect = async () => {
+  /** Connect (and SIWE sign in) with an injected wallet; navigates on success. */
+  const onConnect = async (dest = '/gifts') => {
+    setSignError(null);
     // 1. Prioritize EIP-6963 announced providers (e.g. MetaMask/Phantom)
     if (injectedProviders && injectedProviders.length > 0) {
       const targetProvider = injectedProviders.find(p => /metamask/i.test(p.info.name) || /metamask/i.test(p.info.rdns)) ||
@@ -57,6 +61,7 @@ export default function Landing() {
       if (targetProvider?.provider) {
         try {
           await connectInjected(targetProvider.provider);
+          router.push(dest);
           return;
         } catch (err: any) {
           console.warn('EIP-6963 connect notice:', err);
@@ -69,6 +74,7 @@ export default function Landing() {
     if (typeof window !== 'undefined' && (window as any).ethereum) {
       try {
         await connectInjected();
+        router.push(dest);
         return;
       } catch (err: any) {
         console.warn('Extension connect notice:', err);
@@ -76,13 +82,52 @@ export default function Landing() {
       }
     }
 
+    // WalletConnect etc.: the bridge adopts the address; the user then clicks
+    // Dashboard in the account menu to sign in from here, on the landing page.
     await openWalletModal();
   };
 
-  /** Open the dashboard. Signing in (if needed) happens there, on an explicit click. */
-  const goToDashboard = () => {
+  /**
+   * The ONLY sign-in entry points live on this landing page: the Connect button
+   * (fresh connect) and Dashboard / nav links when a wallet is already linked.
+   * Signing happens here, on an explicit click, then we navigate — the app
+   * shell itself never shows a sign-in card.
+   */
+  const goTo = async (dest: string) => {
     setMenuOpen(false);
-    router.push('/gifts');
+    setSignError(null);
+    if (authed) { router.push(dest); return; }
+    if (!address) { await onConnect(dest); return; }
+    if (signBusy) return;
+    setSignBusy(true);
+    try {
+      const eth = (window as any).ethereum;
+      let accounts: string[] = [];
+      try { accounts = (await eth?.request({ method: 'eth_accounts' })) ?? []; } catch { accounts = []; }
+      const canSignInjected = !!eth?.request && accounts.some((a) => a.toLowerCase() === address.toLowerCase());
+      await connectViaAddress(address, (message: string) =>
+        canSignInjected
+          ? eth.request({ method: 'personal_sign', params: [message, address] })
+          : signWithAppKit(message),
+      );
+      router.push(dest);
+    } catch (err: any) {
+      setSignError(
+        err?.code === 4001 || /rejected|denied/i.test(err?.message || '')
+          ? 'Signature rejected — click Dashboard again and confirm it in your wallet.'
+          : err?.message || 'Sign-in failed. Please try again.',
+      );
+      setMenuOpen(true);
+    } finally {
+      setSignBusy(false);
+    }
+  };
+
+  const guardNav = (dest: string) => (e: React.MouseEvent) => {
+    if (!authed) {
+      e.preventDefault();
+      void goTo(dest);
+    }
   };
 
   const handleDisconnect = async () => {
@@ -102,9 +147,9 @@ export default function Landing() {
             </Link>
             <div className="nav-pill" suppressHydrationWarning>
               <Link href="/" className="nlink" suppressHydrationWarning>Home</Link>
-              <Link href="/assets" className="nlink" suppressHydrationWarning>Assets</Link>
-              <Link href="/gifts" className="nlink" suppressHydrationWarning>Gifts</Link>
-              <Link href="/clubs" className="nlink" suppressHydrationWarning>Clubs</Link>
+              <Link href="/assets" className="nlink" suppressHydrationWarning onClick={guardNav('/assets')}>Assets</Link>
+              <Link href="/gifts" className="nlink" suppressHydrationWarning onClick={guardNav('/gifts')}>Gifts</Link>
+              <Link href="/clubs" className="nlink" suppressHydrationWarning onClick={guardNav('/clubs')}>Clubs</Link>
               <Link href="#faq" className="nlink" suppressHydrationWarning>FAQ</Link>
             </div>
             <div className="nav-actions" style={{ position: 'relative' }}>
@@ -130,15 +175,21 @@ export default function Landing() {
                     >
                       <Link
                         href="/gifts"
-                        onClick={(e) => { e.preventDefault(); goToDashboard(); }}
+                        onClick={(e) => { e.preventDefault(); void goTo('/gifts'); }}
                         style={{
                           display: 'block', padding: '9px 12px', borderRadius: 6,
                           fontSize: 13, fontWeight: 500, color: '#fff',
                           textAlign: 'center', textDecoration: 'none', background: 'rgba(255,255,255,.06)',
                         }}
                       >
-                        Dashboard
+                        {signBusy ? 'Signing…' : 'Dashboard'}
                       </Link>
+
+                      {signError && (
+                        <div role="alert" style={{ padding: '8px 12px', fontSize: 12, lineHeight: 1.5, color: '#ffb3b3', background: 'rgba(255,70,70,.10)', borderRadius: 6 }}>
+                          {signError}
+                        </div>
+                      )}
 
                       <button
                         onClick={handleDisconnect}
@@ -154,7 +205,7 @@ export default function Landing() {
                   )}
                 </div>
               ) : (
-                <button className="wbtn" onClick={(e) => { e.preventDefault(); onConnect(); }}>Connect</button>
+                <button className="wbtn" onClick={(e) => { e.preventDefault(); void onConnect(); }}>{signBusy ? 'Signing…' : 'Connect'}</button>
               )}
             </div>
           </div>

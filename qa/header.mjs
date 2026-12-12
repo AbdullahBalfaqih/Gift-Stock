@@ -80,18 +80,14 @@ await page.waitForTimeout(300);
 check((await page.locator('a:has-text("Dashboard")').count()) > 0, 'dropdown exposes Dashboard');
 check((await page.locator('a:has-text("Dashboard")').getAttribute('href')) === '/gifts', 'Dashboard links to /gifts');
 
+check((await page.evaluate(() => window.__sgSignCount || 0)) === 0, 'no background signature prompt on the landing page');
+
 await page.locator('a:has-text("Dashboard")').click();
-await page.waitForURL('**/gifts', { timeout: 30_000 }).catch(() => {});
-await page.waitForTimeout(1_500);
-check(page.url().endsWith('/gifts'), 'Dashboard click lands on /gifts');
-check((await page.getByText('Sign in to continue').count()) > 0, 'dashboard gate asks for a signature');
-
-const signsBeforeClick = await page.evaluate(() => window.__sgSignCount || 0);
-check(signsBeforeClick === 0, 'no background signature prompt before clicking Sign in');
-
-await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 await page.getByText('Gifting Dashboard').waitFor({ timeout: 30_000 }).catch(() => {});
-check((await page.getByText('Gifting Dashboard').count()) > 0, 'Sign in opens the dashboard');
+check(page.url().endsWith('/gifts'), 'Dashboard click lands on /gifts');
+check((await page.getByText('Gifting Dashboard').count()) > 0, 'dashboard opens directly after signing');
+check((await page.getByText('Sign in to continue').count()) === 0, 'no sign-in card is shown');
+
 const signsAfterClick = await page.evaluate(() => window.__sgSignCount || 0);
 check(signsAfterClick === 1, 'exactly one signature request was made');
 

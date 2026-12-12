@@ -1,6 +1,6 @@
 'use client';
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import { createWalletClient, createPublicClient, http, custom, defineChain, type Address, type Hex } from 'viem';
+import { createWalletClient, createPublicClient, http, custom, defineChain, getAddress, type Address, type Hex } from 'viem';
 import { appendDataSuffix } from '@stockgifts/builder-attribution';
 import { privateKeyToAccount } from 'viem/accounts';
 import { SiweMessage } from 'siwe';
@@ -151,7 +151,10 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   /** SIWE sign-in with any signer function. */
-  const signIn = useCallback(async (addr: string, signMessage: (m: string) => Promise<string>) => {
+  const signIn = useCallback(async (rawAddr: string, signMessage: (m: string) => Promise<string>) => {
+    // SIWE requires an EIP-55 checksummed address; AppKit/injected accounts may
+    // arrive lowercase, which the siwe parser rejects outright.
+    const addr = getAddress(rawAddr as Address);
     const { nonce } = await api.get('/auth/nonce');
     const msg = new SiweMessage({
       domain: window.location.host, address: addr,
