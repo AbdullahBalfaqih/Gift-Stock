@@ -5,7 +5,8 @@
   "workspaces": [
     "backend",
     "apps/web",
-    "contracts"
+    "contracts",
+    "packages/*"
   ],
   "scripts": {
     "db": "node infrastructure/scripts/db.mjs",
@@ -16,6 +17,7 @@
     "bootstrap": "node contracts/scripts/bootstrap.mjs",
     "test:contracts": "node contracts/test/e2e.mjs",
     "test:api": "node backend/test/api.e2e.mjs",
+    "test:attribution": "node --test packages/builder-attribution/test/attribution.test.mjs packages/builder-attribution/test/integration.test.mjs",
     "api": "npm run start -w backend",
     "api:dev": "npm run dev -w backend",
     "web": "npm run start -w apps/web",

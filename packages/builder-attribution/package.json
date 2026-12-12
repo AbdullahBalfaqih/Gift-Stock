@@ -1,0 +1,11 @@
+{
+  "name": "@stockgifts/builder-attribution",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ERC-8021 (Builder Codes) calldata attribution shared by the web app and backend",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "scripts": {
+    "test": "node --test test/attribution.test.mjs test/integration.test.mjs"
+  }
+}

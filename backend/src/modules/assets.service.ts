@@ -1,5 +1,6 @@
 import { Injectable, Logger, BadRequestException, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { formatUnits, parseEther, parseUnits, type Address, type Hex } from 'viem';
+import { appendDataSuffix } from '@stockgifts/builder-attribution';
 import { q, one } from '../common/db';
 import { catalog, clientFor, encodeCall, settlementWallet, ERC20_ABI } from '../common/chain';
 import { config, PROVIDER_DISCLOSURE } from '../common/config';
@@ -144,7 +145,8 @@ export class AssetsService {
       account: wallet.account,
       chain: wallet.chain,
       to: a.address as Address,
-      data: encodeCall('TestStockToken', 'mint', [to, amount]),
+      // ERC-8021 Builder Code attribution on the relayer's contract call.
+      data: appendDataSuffix(encodeCall('TestStockToken', 'mint', [to, amount])),
     }) as Hex;
     const receipt = await pub.waitForTransactionReceipt({ hash: mintHash, timeout: 120_000 });
     if (receipt.status !== 'success') throw new BadRequestException('Mint transaction reverted on-chain');

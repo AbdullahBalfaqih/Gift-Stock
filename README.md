@@ -275,6 +275,17 @@ DATABASE_URL='postgres://…' npm run migrate
 
 The embedded PostgreSQL/Redis launchers and the port-5434 default only apply to local development. The indexer and job timers run inside the backend function, so they are best-effort on serverless and may be throttled between requests.
 
+### Builder Code Attribution (ERC-8021)
+
+Every contract call initiated by StockGifts carries the Base Builder Code `bc_q4tb3kci` as an [ERC-8021](https://docs.base.org/identity/builder-codes) calldata suffix.
+
+- The single source of truth is `packages/builder-attribution` (`@stockgifts/builder-attribution`). It produces the official Schema 0 suffix (`0x62635f71347462336b63690b0080218021802180218021802180218021`) via the reference `ox/erc8021` encoder, and exports `appendDataSuffix()`.
+- `apps/web/lib/wallet.tsx` is the only browser send path (`sendTx`). It appends the suffix to every data-bearing contract call, so gifts, claims, transfers, stock purchases/club actions, campaigns and admin actions are all covered. Contract deployments and plain value transfers are left untouched.
+- `backend/src/modules/assets.service.ts` appends the suffix to the relayer's `mint` call. The relayer's gas top-up is a value transfer, so it is intentionally not attributed.
+- Appending is idempotent: calldata that already ends with the suffix is never double-suffixed.
+
+Verify on BaseScan: open any transaction sent by the app, expand **Input Data** and check that the last 29 bytes end with `62635f71347462336b63690b0080218021802180218021802180218021`; the ABI payload before it still decodes to the original function and arguments. Base's attribution indexers read this suffix offchain — no contract changes are required.
+
 ---
 
 ## Verification and Tests
@@ -283,6 +294,7 @@ The embedded PostgreSQL/Redis launchers and the port-5434 default only apply to 
 |---|---|---|
 | Contracts + live chain E2E (`contracts/test/testnet-e2e.mjs`) | `node contracts/test/testnet-e2e.mjs` | 24 / 24 passed |
 | API + local chain E2E (`backend/test/api.e2e.mjs`) | `npm run test:api` | passed |
+| ERC-8021 attribution (`packages/builder-attribution/test`) | `npm run test:attribution` | 8 / 8 passed |
 | Contracts E2E (`contracts/test/e2e.mjs`) | `npm run test:contracts` | passed |
 | Browser QA on Base Sepolia (`qa/flows.mjs`) | Playwright | 12 / 12 passed, 0 console errors, 0 page errors |
 | Tamper-evident audit chain (`/audit/verify`) | in-app endpoint | `ok: true` (59 entries verified) |

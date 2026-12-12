@@ -1,6 +1,7 @@
 'use client';
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { createWalletClient, createPublicClient, http, custom, defineChain, type Address, type Hex } from 'viem';
+import { appendDataSuffix } from '@stockgifts/builder-attribution';
 import { privateKeyToAccount } from 'viem/accounts';
 import { SiweMessage } from 'siwe';
 import { api } from './api';
@@ -287,10 +288,13 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
 
   const sendTx = useCallback(async (tx: { to?: string; data: string; value?: string; deploy?: boolean }) => {
     const eth = activeProvider || (window as any).ethereum;
+    // ERC-8021 attribution: only data-bearing contract calls are eligible.
+    // Contract deployments (init code) and empty calldata are left untouched.
+    const data = !tx.deploy && tx.data && tx.data !== '0x' ? appendDataSuffix(tx.data) : tx.data;
     if (mode === 'injected' && eth) {
       const from = address ?? (await eth.request({ method: 'eth_requestAccounts' }))?.[0];
       if (!from) throw new Error('Connect a wallet first');
-      const params: any = { from, data: tx.data, value: tx.value && tx.value !== '0' ? '0x' + BigInt(tx.value).toString(16) : '0x0' };
+      const params: any = { from, data, value: tx.value && tx.value !== '0' ? '0x' + BigInt(tx.value).toString(16) : '0x0' };
       if (!tx.deploy && tx.to) params.to = tx.to;
       const hash: string = await eth.request({ method: 'eth_sendTransaction', params: [params] });
       const pub = createPublicClient({ chain, transport: http(rpcUrl) });
@@ -303,7 +307,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     const pub = createPublicClient({ chain, transport: http(rpcUrl) });
     const hash = await wallet.sendTransaction({
       to: tx.deploy ? undefined : (tx.to as Address),
-      data: tx.data as Hex, value: BigInt(tx.value ?? '0'), chain, account,
+      data: data as Hex, value: BigInt(tx.value ?? '0'), chain, account,
     } as any);
     await pub.waitForTransactionReceipt({ hash, confirmations: 2, timeout: 180_000 });
     return hash;
